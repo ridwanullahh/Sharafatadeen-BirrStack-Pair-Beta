@@ -1,0 +1,14 @@
+{
+  "name": "sharaf-birrstack-pair",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sharafatadeen Group of Schools — standalone BirrStack Server API backend (pair repo)",
+  "scripts": {
+    "start": "node apps/sharafatadeen/server.mjs",
+    "seed": "node apps/sharafatadeen/seed.mjs",
+    "check": "node --check apps/sharafatadeen/app.mjs && node --check apps/sharafatadeen/server.mjs",
+    "preflight": "node --check apps/sharafatadeen/app.mjs && node --check apps/sharafatadeen/server.mjs"
+  },
+  "engines": { "node": ">=20" }
+}
