@@ -1,0 +1,48 @@
+[
+  {
+    "platform": "school",
+    "name": "Fatima Bello",
+    "email": "fatima.bello@example.com",
+    "phone": "+2348031234567",
+    "subject": "Admission Inquiry for my son",
+    "message": "I would like to inquire about admission for my 7-year-old son into primary 2. What are the requirements?",
+    "status": "new",
+    "department": "admissions",
+    "createdAt": "2026-08-19T19:09:32.984Z",
+    "id": "contact_submissions_0_mt1w9vwd",
+    "slug": "fatima-bello"
+  },
+  {
+    "platform": "school",
+    "name": "Ahmed Tanko",
+    "email": "ahmed.tanko@example.com",
+    "phone": "+2348057654321",
+    "subject": "School calendar request",
+    "message": "Could you please share the academic calendar for this term?",
+    "status": "new",
+    "department": "general",
+    "createdAt": "2026-08-21T10:00:00.000Z"
+  },
+  {
+    "platform": "school",
+    "name": "Khadijah Mohammed",
+    "email": "khadijah.m@example.com",
+    "phone": "+2348079876543",
+    "subject": "Library membership",
+    "message": "How can my children become members of the school library?",
+    "status": "new",
+    "department": "library",
+    "createdAt": "2026-08-21T14:00:00.000Z"
+  },
+  {
+    "platform": "school",
+    "name": "Ibrahim Aliyu",
+    "email": "ibrahim.aliyu@example.com",
+    "phone": "+2348091234567",
+    "subject": "Fees payment plan",
+    "message": "I would like to discuss a flexible payment plan for the term fees.",
+    "status": "new",
+    "department": "finance",
+    "createdAt": "2026-08-21T18:00:00.000Z"
+  }
+]

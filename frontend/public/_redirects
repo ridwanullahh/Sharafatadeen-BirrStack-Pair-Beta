@@ -1,0 +1,12 @@
+# BismiLLAH — CF Pages _redirects (static asset serving layer — ZERO workers/functions).
+# Detail pages are client-rendered shells: any /school/<x>/<slug> URL rewrites (200)
+# to the view shell; the shell reads window.location.pathname and fetches the item
+# live from the BirrStack pair backend. Existing static assets ALWAYS take
+# precedence over these rules, so index pages serve directly.
+/school/classes/*      /school/classes/view/ 200
+/school/courses/*      /school/courses/view/ 200
+/school/library/*      /school/library/view/ 200
+/school/news/*         /school/news/view/ 200
+/school/programs/*     /school/programs/view/ 200
+/school/shop/*         /school/shop/view/ 200
+/school/wiki/*         /school/wiki/view/ 200

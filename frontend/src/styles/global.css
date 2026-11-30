@@ -1,0 +1,481 @@
+@import "tailwindcss";
+
+/* === Brand Design Tokens (Tailwind v4 @theme) === */
+/* Sharafatadeen Group of School - Deep Green & Golden Yellow palette
+   Distinct from Minhaajulhudaa (#05B34D / #F2B91C): we use deeper forest
+   green #15803D paired with golden yellow #EAB308 on warm cream backgrounds. */
+@theme {
+  /* Brand Colors */
+  --color-brand-green: #15803D;
+  --color-brand-yellow: #EAB308;
+  --color-brand-dark: #1A2E1A;
+  --color-brand-bg: #FEFCE8;
+  --color-brand-surface: #F7FEE7;
+  --color-brand-white: #FFFFFF;
+
+  /* Semantic - Light Mode Defaults */
+  --color-primary: #15803D;
+  --color-accent: #EAB308;
+  --color-foreground: #1A2E1A;
+  --color-background: #FEFCE8;
+  --color-surface: #F7FEE7;
+  --color-muted: #4D6B4D;
+  --color-border: #DCFCE7;
+
+  /* Status Colors */
+  --color-success: #15803D;
+  --color-warning: #EAB308;
+  --color-error: #B91C1C;
+  --color-info: #0369A1;
+
+  /* Typography */
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-heading: "Poppins", system-ui, sans-serif;
+  --font-arabic: "Amiri", "Scheherazade New", serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* Radius - Sharafatadeen uses more generous rounding */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.75rem;
+  --radius-3xl: 2.5rem;
+
+  /* Shadows - distinct softer green-tinted shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(26 46 26 / 0.06);
+  --shadow-md: 0 4px 8px -2px rgb(26 46 26 / 0.08), 0 2px 4px -1px rgb(26 46 26 / 0.04);
+  --shadow-lg: 0 12px 20px -4px rgb(26 46 26 / 0.10), 0 4px 8px -2px rgb(26 46 26 / 0.05);
+  --shadow-xl: 0 24px 32px -8px rgb(26 46 26 / 0.14), 0 8px 16px -4px rgb(26 46 26 / 0.06);
+  --shadow-green-glow: 0 8px 24px -6px rgb(21 128 61 / 0.35);
+  --shadow-yellow-glow: 0 8px 24px -6px rgb(234 179 8 / 0.40);
+
+  /* Container */
+  --breakpoint-xs: 480px;
+}
+
+/* === Dark Mode Theme Override === */
+@layer base {
+  :root {
+    --color-primary: #15803D;
+    --color-accent: #EAB308;
+    --color-foreground: #1A2E1A;
+    --color-background: #FEFCE8;
+    --color-surface: #F7FEE7;
+    --color-muted: #4D6B4D;
+    --color-border: #DCFCE7;
+    color-scheme: light;
+  }
+
+  [data-theme="dark"] {
+    --color-primary: #22C55E;
+    --color-accent: #FACC15;
+    --color-foreground: #ECFCCB;
+    --color-background: #0F1A0F;
+    --color-surface: #1A2E1A;
+    --color-muted: #9CC09A;
+    --color-border: #2D4A2D;
+    color-scheme: dark;
+  }
+
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    /*
+     * Use `overflow-x: clip` (NOT `overflow-x: hidden`) on html/body.
+     * When one axis is `hidden`, the other axis computes to `auto` instead of
+     * `visible`, which turns html/body into scroll containers. On mobile
+     * browsers (especially iOS Safari) this is a known cause of "page won't
+     * scroll" reports, because the body becomes a nested scroll container
+     * whose height matches its content (so it never overflows) while the
+     * viewport itself loses its scroll affordance.
+     * `overflow-x: clip` clips horizontal overflow WITHOUT establishing a
+     * scroll container, so vertical scrolling keeps working through the
+     * normal viewport scrollingElement (the <html> element).
+     */
+    overflow-x: clip;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    /* Use 100dvh (dynamic viewport height) where available so mobile browser
+       chrome (URL bar) collapsing doesn't cause layout jumps. Fall back to 100vh. */
+    min-height: 100vh;
+    min-height: 100dvh;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior-y: none;
+    /* Belt-and-braces against any element that might extend the viewport width on mobile.
+       `clip` (not `hidden`) so we don't accidentally create a body scroll container. */
+    overflow-x: clip;
+    max-width: 100%;
+    width: 100%;
+    position: relative;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Ensure images, svgs, and iframes never exceed their container on mobile */
+  img, svg, video, canvas, iframe {
+    max-width: 100%;
+    height: auto;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--color-foreground);
+    line-height: 1.15;
+  }
+
+  h1 { font-weight: 700; }
+  h2 { font-weight: 600; }
+
+  /* Arabic text */
+  [lang="ar"], .arabic {
+    font-family: var(--font-arabic);
+    direction: rtl;
+  }
+
+  /* Focus styles */
+  *:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-surface);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 8px;
+    border: 2px solid var(--color-surface);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primary);
+  }
+
+  /* Selection */
+  ::selection {
+    background: var(--color-primary);
+    color: white;
+  }
+}
+
+/* === Utility Classes === */
+@layer components {
+  .container-app {
+    width: 100%;
+    max-width: 1240px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .container-app {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* === Card - distinct 16px radius + hover lift with border change === */
+  .card {
+    background: var(--color-surface);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-md);
+    transition: transform 0.25s cubic-bezier(0.34, 1.2, 0.64, 1),
+                box-shadow 0.25s ease,
+                border-color 0.25s ease;
+  }
+
+  .card-hover:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--color-primary);
+  }
+
+  .card-accent {
+    background: linear-gradient(135deg, var(--color-surface) 0%, rgb(234 179 8 / 0.06) 100%);
+    border-color: rgb(234 179 8 / 0.3);
+  }
+
+  /* === Buttons - Sharafatadeen distinct button styles === */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.6875rem 1.5rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    font-family: var(--font-heading);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    min-height: 44px;
+    border: none;
+    text-decoration: none;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Primary: Green gradient with glow shadow */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--color-primary) 0%, #166534 100%);
+    color: white;
+    box-shadow: var(--shadow-green-glow);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 12px 28px -6px rgb(21 128 61 / 0.5);
+    filter: brightness(1.08);
+  }
+  .btn-primary:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  /* Secondary: Yellow outline */
+  .btn-secondary {
+    background: transparent;
+    color: #854D0E;
+    border: 2px solid var(--color-accent);
+    box-shadow: 0 0 0 0 rgb(234 179 8 / 0);
+  }
+  .btn-secondary:hover {
+    background: rgb(234 179 8 / 0.12);
+    border-color: #CA8A04;
+    color: #713F12;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-yellow-glow);
+  }
+
+  /* Ghost: text only with animated underline */
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-foreground);
+    padding: 0.5rem 0.25rem;
+    position: relative;
+  }
+  .btn-ghost::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 0.25rem;
+    right: 0.25rem;
+    height: 2px;
+    background: var(--color-primary);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+  .btn-ghost:hover {
+    background: transparent;
+    color: var(--color-primary);
+  }
+  .btn-ghost:hover::after {
+    transform: scaleX(1);
+  }
+
+  /* Outline (legacy alias, still styled distinctly) */
+  .btn-outline {
+    background: var(--color-surface);
+    color: var(--color-primary);
+    border: 1.5px solid var(--color-primary);
+  }
+  .btn-outline:hover {
+    background: var(--color-primary);
+    color: white;
+    transform: translateY(-1px);
+  }
+
+  /* Accent button (legacy alias) */
+  .btn-accent {
+    background: linear-gradient(135deg, var(--color-accent) 0%, #CA8A04 100%);
+    color: #1A2E1A;
+    box-shadow: var(--shadow-yellow-glow);
+  }
+  .btn-accent:hover {
+    transform: translateY(-2px) scale(1.02);
+    filter: brightness(1.05);
+    box-shadow: 0 12px 28px -6px rgb(234 179 8 / 0.55);
+  }
+
+  /* === Input === */
+  .input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-border);
+    color: var(--color-foreground);
+    font-size: 0.875rem;
+    font-family: var(--font-sans);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    min-height: 44px;
+  }
+
+  .input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 4px rgb(21 128 61 / 0.12);
+  }
+
+  .input::placeholder {
+    color: var(--color-muted);
+  }
+
+  /* === Badges === */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    font-family: var(--font-heading);
+    letter-spacing: 0.02em;
+  }
+
+  .badge-primary {
+    background: rgb(21 128 61 / 0.10);
+    color: var(--color-primary);
+    border: 1px solid rgb(21 128 61 / 0.2);
+  }
+
+  .badge-accent {
+    background: rgb(234 179 8 / 0.15);
+    color: #854D0E;
+    border: 1px solid rgb(234 179 8 / 0.3);
+  }
+
+  /* === Section helpers === */
+  .section-pad {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+  @media (min-width: 768px) {
+    .section-pad {
+      padding-top: 5.5rem;
+      padding-bottom: 5.5rem;
+    }
+  }
+
+  .text-gradient-green {
+    background: linear-gradient(135deg, var(--color-primary) 0%, #22C55E 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+  .text-gradient-yellow {
+    background: linear-gradient(135deg, #CA8A04 0%, var(--color-accent) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  /* === Skeleton === */
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--color-border) 0%,
+      var(--color-surface) 50%,
+      var(--color-border) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: var(--radius-md);
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* === Animations === */
+  .fade-in {
+    animation: fadeIn 0.4s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .slide-up {
+    animation: slideUp 0.35s cubic-bezier(0.34, 1.2, 0.64, 1);
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .slide-in-left {
+    animation: slideInLeft 0.35s cubic-bezier(0.34, 1.2, 0.64, 1);
+  }
+  @keyframes slideInLeft {
+    from { transform: translateX(-100%) scale(0.95); opacity: 0; }
+    to { transform: translateX(0) scale(1); opacity: 1; }
+  }
+
+  /* === Sharafatadeen decorative top-bar divider === */
+  .topbar-divider {
+    width: 1px;
+    height: 14px;
+    background: rgb(255 255 255 / 0.25);
+  }
+
+  /* === Quick-link hover (footer) === */
+  .quick-link {
+    position: relative;
+    display: inline-block;
+    transition: color 0.2s ease, padding-left 0.2s ease;
+  }
+  .quick-link::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 0;
+    height: 2px;
+    background: var(--color-accent);
+    transition: width 0.25s ease;
+    transform: translateY(-50%);
+  }
+  .quick-link:hover {
+    color: var(--color-primary);
+    padding-left: 14px;
+  }
+  .quick-link:hover::before {
+    width: 8px;
+  }
+}
+
+/* === Reduced Motion === */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

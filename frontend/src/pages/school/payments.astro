@@ -1,0 +1,198 @@
+---
+import PlatformLayout from '../../layouts/PlatformLayout.astro';
+// BismiLLAH — static shell; invoice/payment lookup queries the BirrStack pair
+// backend live (GET /api/school/portal?studentId=) and fee payments POST to
+// /api/school/payments directly from the browser.
+---
+
+<PlatformLayout title="E-Payments - Sharafatadeen School" platform="school">
+  <section class="container-app py-12">
+    <h1 class="text-3xl md:text-4xl font-extrabold mb-4">E-Payment Portal</h1>
+    <p style="color: var(--color-muted);" class="mb-8">Pay school fees, view invoices, and manage payment history securely online.</p>
+
+    <div class="grid md:grid-cols-3 gap-6 mb-12">
+      <div class="card p-6 text-center">
+        <div class="w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4" style="background: rgb(30,64,175,0.1);">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-primary);"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        </div>
+        <h3 class="font-bold mb-2">Pay Fees</h3>
+        <p class="text-sm" style="color: var(--color-muted);">Pay tuition, transport, and other fees using your preferred payment method.</p>
+      </div>
+      <div class="card p-6 text-center">
+        <div class="w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4" style="background: rgb(249,115,22,0.15);">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-accent);"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <h3 class="font-bold mb-2">View Invoices</h3>
+        <p class="text-sm" style="color: var(--color-muted);">Look up invoices by student ID and download receipts.</p>
+      </div>
+      <div class="card p-6 text-center">
+        <div class="w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4" style="background: rgb(30,64,175,0.1);">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-primary);"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <h3 class="font-bold mb-2">Payment History</h3>
+        <p class="text-sm" style="color: var(--color-muted);">Track all past payments and outstanding balances.</p>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+      <!-- Invoice / Payment Lookup -->
+      <div class="card p-6 md:p-8">
+        <h2 class="text-xl font-bold mb-6 text-center">Look Up Records</h2>
+        <form id="invoice-form" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-2" for="student-id">Student ID</label>
+            <input id="student-id" type="text" class="input" placeholder="Enter student ID (e.g. MHS-2024-001)" required />
+          </div>
+          <button type="submit" class="btn btn-primary w-full">Search Invoices</button>
+        </form>
+        <div id="invoice-results" class="mt-6"></div>
+      </div>
+
+      <!-- Make a Payment -->
+      <div class="card p-6 md:p-8">
+        <h2 class="text-xl font-bold mb-6 text-center">Make a Payment</h2>
+        <form id="payment-form" class="space-y-4" novalidate>
+          <div>
+            <label class="block text-sm font-medium mb-2" for="pay-student-id">Student ID *</label>
+            <input id="pay-student-id" name="studentId" type="text" class="input" placeholder="MHS-2024-001" required />
+            <p class="field-error hidden text-xs mt-1" style="color: #DC2626;"></p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2" for="pay-student-name">Student Name</label>
+            <input id="pay-student-name" name="studentName" type="text" class="input" placeholder="Full name (optional)" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2" for="pay-amount">Amount (₦) *</label>
+            <input id="pay-amount" name="amount" type="number" min="1" step="0.01" class="input" placeholder="e.g. 50000" required />
+            <p class="field-error hidden text-xs mt-1" style="color: #DC2626;"></p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2" for="pay-email">Email (receipt)</label>
+            <input id="pay-email" name="email" type="email" class="input" placeholder="guardian@email.com" />
+            <p class="field-error hidden text-xs mt-1" style="color: #DC2626;"></p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2" for="pay-method">Method</label>
+            <select id="pay-method" name="method" class="input">
+              <option value="card">Card (Paystack)</option>
+              <option value="bank_transfer">Bank Transfer</option>
+              <option value="mobile_money">Mobile Money</option>
+              <option value="cash">Cash</option>
+            </select>
+          </div>
+          <button type="submit" id="pay-btn" class="btn btn-primary w-full">Pay Now</button>
+          <p id="pay-message" class="hidden p-3 rounded-lg text-sm"></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- Payment Methods -->
+    <div class="max-w-2xl mx-auto mt-8">
+      <h3 class="font-bold text-center mb-4">Accepted Payment Methods</h3>
+      <div class="flex flex-wrap justify-center gap-4">
+        <div class="card px-4 py-3 flex items-center gap-2 text-sm"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-primary);"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Card</div>
+        <div class="card px-4 py-3 flex items-center gap-2 text-sm"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-primary);"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/></svg>Bank Transfer</div>
+        <div class="card px-4 py-3 flex items-center gap-2 text-sm"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-primary);"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>Mobile Money</div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import { apiGet, apiPost, esc } from '../../lib/api';
+
+    // ── Lookup: GET /api/school/portal?studentId= → { student, payments, invoices? } ──
+    document.getElementById('invoice-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = (e.target as HTMLFormElement).querySelector('button[type="submit"]') as HTMLButtonElement;
+      const results = document.getElementById('invoice-results') as HTMLDivElement;
+      btn.disabled = true;
+      btn.textContent = 'Searching...';
+      const studentId = (document.getElementById('student-id') as HTMLInputElement).value.trim();
+      if (!studentId) { btn.disabled = false; btn.textContent = 'Search Invoices'; return; }
+      try {
+        const data = await apiGet<{ student: any; invoices?: any[]; payments: any[] }>('/api/school/portal?studentId=' + encodeURIComponent(studentId));
+        const invoices = data.invoices ?? [];
+        const payments = data.payments ?? [];
+        if (invoices.length === 0 && payments.length === 0) {
+          results.innerHTML = '<div class="p-4 text-center text-sm" style="color: var(--color-muted);">No invoices or payments found for this Student ID.</div>';
+        } else {
+          let html = '';
+          if (invoices.length > 0) {
+            html += '<h3 class="font-bold mt-4 mb-3">Invoices</h3>';
+            html += '<div class="space-y-3">' + invoices.map((inv) => {
+              const isPaid = inv.status === 'paid';
+              return '<div class="card p-4 flex justify-between items-center"><div><div class="font-medium text-sm">' + esc(inv.title || inv.description || 'Invoice') + '</div><div class="text-xs" style="color: var(--color-muted);">' + (inv.dueDate ? 'Due: ' + new Date(inv.dueDate).toLocaleDateString() : '') + '</div></div><div class="text-right"><div class="font-bold" style="color: var(--color-primary);">₦' + Number(inv.amount || 0).toLocaleString() + '</div><span class="badge ' + (isPaid ? 'badge-primary' : 'badge-accent') + '">' + esc(inv.status || '') + '</span></div></div>';
+            }).join('') + '</div>';
+          }
+          if (payments.length > 0) {
+            html += '<h3 class="font-bold mt-6 mb-3">Payment History</h3>';
+            html += '<div class="space-y-3">' + payments.map((pay) => {
+              const when = pay.paidAt || pay.createdAt;
+              return '<div class="card p-4 flex justify-between items-center"><div><div class="font-medium text-sm">' + esc(pay.reference || 'Payment') + '</div><div class="text-xs" style="color: var(--color-muted);">' + (when ? new Date(when).toLocaleDateString() : '') + '</div></div><div class="text-right"><div class="font-bold">₦' + Number(pay.amount || 0).toLocaleString() + '</div><span class="badge badge-primary">' + esc(pay.status || '-') + '</span></div></div>';
+            }).join('') + '</div>';
+          }
+          results.innerHTML = html;
+        }
+      } catch (err: any) {
+        results.innerHTML = '<div class="p-4 text-center text-sm" style="color: #DC2626;">' + esc(err?.message || 'Lookup failed') + '</div>';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Search Invoices';
+      }
+    });
+
+    // ── Make a payment: POST /api/school/payments ──
+    document.getElementById('payment-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target as HTMLFormElement;
+      const btn = document.getElementById('pay-btn') as HTMLButtonElement;
+      const msgEl = document.getElementById('pay-message') as HTMLParagraphElement;
+      const studentId = (document.getElementById('pay-student-id') as HTMLInputElement).value.trim();
+      const amount = Number((document.getElementById('pay-amount') as HTMLInputElement).value);
+      const email = (document.getElementById('pay-email') as HTMLInputElement).value.trim();
+      const studentName = (document.getElementById('pay-student-name') as HTMLInputElement).value.trim();
+      const method = (document.getElementById('pay-method') as HTMLSelectElement).value;
+
+      // Validation mirroring required inputs
+      let invalid = '';
+      function fieldErr(id: string, message: string) {
+        const err = document.getElementById(id)?.closest('div')?.querySelector('.field-error') as HTMLElement | null;
+        if (err) { err.textContent = message; err.classList.toggle('hidden', !message); }
+      }
+      fieldErr('pay-student-id', ''); fieldErr('pay-amount', ''); fieldErr('pay-email', '');
+      if (!studentId) { fieldErr('pay-student-id', 'Student ID is required.'); invalid = 'Student ID is required.'; }
+      if (!amount || amount <= 0) { fieldErr('pay-amount', 'Enter a valid amount.'); invalid = invalid || 'Enter a valid amount.'; }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { fieldErr('pay-email', 'Please enter a valid email address.'); invalid = invalid || 'Please enter a valid email address.'; }
+      if (invalid) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Processing...';
+      msgEl.classList.add('hidden');
+      try {
+        const res = await apiPost<{ success: boolean; data: any; error?: string }>('/api/school/payments', {
+          studentId,
+          studentName: studentName || undefined,
+          amount,
+          email: email || undefined,
+          method,
+        }, { auth: false });
+        const reference = res?.data?.reference || res?.data?.id;
+        msgEl.className = 'p-3 rounded-lg text-sm';
+        msgEl.style.background = 'rgb(30,64,175,0.1)';
+        msgEl.style.color = 'var(--color-primary)';
+        msgEl.innerHTML = 'Payment recorded successfully!' + (reference ? ' Reference: <strong>' + esc(reference) + '</strong>.' : '') + (res?.data?.authorizationUrl ? ' <a href="' + esc(res.data.authorizationUrl) + '" target="_blank" rel="noopener noreferrer" class="underline font-medium">Complete payment here</a>.' : ' A receipt will be sent to the guardian contact.');
+        msgEl.classList.remove('hidden');
+        form.reset();
+      } catch (err: any) {
+        msgEl.className = 'p-3 rounded-lg text-sm';
+        msgEl.style.background = 'rgb(220,38,38,0.1)';
+        msgEl.style.color = '#DC2626';
+        msgEl.textContent = 'Error: ' + (err?.message || 'Payment failed');
+        msgEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Pay Now';
+      }
+    });
+  </script>
+</PlatformLayout>

@@ -1,0 +1,90 @@
+---
+import PlatformLayout from '../../../layouts/PlatformLayout.astro';
+// BismiLLAH — static shell; programs are fetched live from the BirrStack pair
+// backend (/api/school/programs).
+---
+
+<PlatformLayout title="Programs - Sharafatadeen School" platform="school">
+  <section class="container-app py-12">
+    <h1 class="text-3xl md:text-4xl font-extrabold mb-4">Our Programs</h1>
+    <p style="color: var(--color-muted);" class="mb-8">Explore our comprehensive range of academic, Islamic, and extracurricular programs designed to develop well-rounded students.</p>
+
+    <div id="programs-filters" class="flex flex-wrap gap-2 mb-8 hidden"></div>
+
+    <div id="programs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" aria-live="polite"></div>
+    <div id="programs-feedback" class="mt-4"></div>
+  </section>
+
+  <section class="container-app py-12">
+    <div class="card p-8 md:p-12 text-center" style="background: linear-gradient(135deg, rgb(30,64,175,0.08), rgb(249,115,22,0.08));">
+      <h2 class="text-2xl font-bold mb-4">Ready to Enroll?</h2>
+      <p class="mb-6" style="color: var(--color-muted);">Begin your child's journey of knowledge and faith today.</p>
+      <a href="/school/admission" class="btn btn-primary">Apply for Admission</a>
+    </div>
+  </section>
+
+  <script>
+    import { apiGet, esc, skeletonCards, emptyState, errorState } from '../../../lib/api';
+
+    const gridEl = document.getElementById('programs-grid') as HTMLDivElement;
+    const filterEl = document.getElementById('programs-filters') as HTMLDivElement;
+    const fbEl = document.getElementById('programs-feedback') as HTMLDivElement;
+
+    function programCard(program: any): string {
+      return `
+      <div class="card card-hover overflow-hidden program-card" data-category="${esc(program.category || '')}">
+        <div class="aspect-[16/9] bg-[rgb(30,64,175,0.05)] flex items-center justify-center">
+          ${program.imageUrl
+            ? `<img src="${esc(program.imageUrl)}" alt="${esc(program.title)}" class="w-full h-full object-cover" loading="lazy" />`
+            : `<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--color-primary);">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+              </svg>`}
+        </div>
+        <div class="p-6">
+          <span class="badge badge-primary mb-3">${program.category ? esc(String(program.category).replace(/-/g, ' ')) : 'General'}</span>
+          <h2 class="font-bold text-lg mb-2">${esc(program.title)}</h2>
+          <p class="text-sm mb-4" style="color: var(--color-muted);">${esc(program.shortDescription || (program.description ? String(program.description).substring(0, 140) : ''))}</p>
+          <div class="flex items-center justify-between text-xs" style="color: var(--color-muted);">
+            <span>${esc(program.duration || 'Flexible')}</span>
+            ${program.status ? `<span class="${program.status === 'open' ? 'badge badge-primary' : 'badge'}">${esc(program.status)}</span>` : ''}
+          </div>
+          <a href="/school/programs/${esc(program.slug)}" class="btn btn-outline w-full mt-4">View Details</a>
+        </div>
+      </div>`;
+    }
+
+    function bindFilters(programs: any[]) {
+      const categories = [...new Set(programs.map((p) => p.category).filter(Boolean))];
+      if (!categories.length) return;
+      filterEl.classList.remove('hidden');
+      filterEl.innerHTML = `<button class="badge badge-primary" data-filter="all">All</button>` +
+        categories.map((cat: string) => `<button class="badge" style="background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-muted);" data-filter="${esc(cat)}">${esc(String(cat).replace(/-/g, ' '))}</button>`).join('');
+      filterEl.querySelectorAll('[data-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = (btn as HTMLElement).getAttribute('data-filter');
+          document.querySelectorAll('.program-card').forEach((card) => {
+            (card as HTMLElement).style.display = (filter === 'all' || card.getAttribute('data-category') === filter) ? '' : 'none';
+          });
+        });
+      });
+    }
+
+    (async function load() {
+      gridEl.innerHTML = skeletonCards(6);
+      try {
+        const res = await apiGet<{ success: boolean; data: any[] }>('/api/school/programs');
+        const programs = (res.data ?? []).slice(0, 50);
+        if (!programs.length) {
+          gridEl.innerHTML = '';
+          fbEl.innerHTML = emptyState('No programs available yet. Please check back later.');
+          return;
+        }
+        gridEl.innerHTML = programs.map(programCard).join('');
+        bindFilters(programs);
+      } catch (err) {
+        gridEl.innerHTML = '';
+        fbEl.innerHTML = errorState(err);
+      }
+    })();
+  </script>
+</PlatformLayout>

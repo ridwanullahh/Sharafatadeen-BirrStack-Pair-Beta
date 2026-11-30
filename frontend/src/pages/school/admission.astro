@@ -1,0 +1,217 @@
+---
+import PlatformLayout from '../../layouts/PlatformLayout.astro';
+// BismiLLAH — static shell; the class <select> options are hydrated live from
+// /api/school/classes and the form POSTs to the BirrStack pair backend.
+---
+
+<PlatformLayout title="Admission - Sharafatadeen School" platform="school">
+  <section class="container-app py-12 max-w-3xl">
+    <span class="badge badge-accent mb-4">Admissions Open 2026/2027</span>
+    <h1 class="text-3xl md:text-4xl font-extrabold mb-4">Apply for Admission</h1>
+    <p style="color: var(--color-muted);" class="mb-8">Complete the form below to apply for admission. Our admissions team will review your application and contact you within 5 business days.</p>
+
+    <form id="admission-form" class="card p-6 md:p-8 space-y-6" novalidate>
+      <!-- Student Info -->
+      <div>
+        <h2 class="text-lg font-bold mb-4 pb-2 border-b" style="border-color: var(--color-border);">Student Information</h2>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium mb-1" for="ad-studentFirstName">First Name *</label>
+            <input type="text" id="ad-studentFirstName" name="studentFirstName" required class="input" />
+            <p class="field-error hidden text-xs mt-1" style="color: #DC2626;"></p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1" for="ad-studentLastName">Last Name *</label>
+            <input type="text" id="ad-studentLastName" name="studentLastName" required class="input" />
+            <p class="field-error hidden text-xs mt-1" style="color: #DC2626;"></p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1" for="ad-studentDateOfBirth">Date of Birth *</label>
+            <input type="date" id="ad-studentDateOfBirth" name="studentDateOfBirth" required class="input" />
+            <p class="field-error hidden text-xs mt-1" style="color: #DC2626;"></p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1" for="ad-studentGender">Gender *</label>
+            <select id="ad-studentGender" name="studentGender" required class="input">
+              <option value="">Select...</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+            <p class="field-error hidden text-xs mt-1" style="color: #DC2626;"></p>
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium mb-1" for="ad-appliedClass">Applying for Class *</label>
+            <select id="ad-appliedClass" name="appliedClass" required class="input">
+              <option value="">Loading classes...</option>
+            </select>
+            <p class="field-error hidden text-xs mt-1" style="color: #DC2626;"></p>
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium mb-1" for="ad-previousSchool">Previous School</label>
+            <input type="text" id="ad-previousSchool" name="previousSchool" class="input" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Guardian Info -->
+      <div>
+        <h2 class="text-lg font-bold mb-4 pb-2 border-b" style="border-color: var(--color-border);">Guardian Information</h2>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium mb-1" for="ad-guardianName">Guardian Name *</label>
+            <input type="text" id="ad-guardianName" name="guardianName" required class="input" />
+            <p class="field-error hidden text-xs mt-1" style="color: #DC2626;"></p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1" for="ad-guardianPhone">Phone *</label>
+            <input type="tel" id="ad-guardianPhone" name="guardianPhone" required class="input" placeholder="+234..." />
+            <p class="field-error hidden text-xs mt-1" style="color: #DC2626;"></p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1" for="ad-guardianEmail">Email *</label>
+            <input type="email" id="ad-guardianEmail" name="guardianEmail" required class="input" />
+            <p class="field-error hidden text-xs mt-1" style="color: #DC2626;"></p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1" for="ad-guardianOccupation">Occupation</label>
+            <input type="text" id="ad-guardianOccupation" name="guardianOccupation" class="input" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium mb-1" for="ad-address">Address *</label>
+            <textarea id="ad-address" name="address" required class="input" rows="2"></textarea>
+            <p class="field-error hidden text-xs mt-1" style="color: #DC2626;"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Additional Info -->
+      <div>
+        <label class="block text-sm font-medium mb-1" for="ad-additionalInfo">Additional Information</label>
+        <textarea id="ad-additionalInfo" name="additionalInfo" class="input" rows="4" placeholder="Any special needs, medical conditions, or other information we should know..."></textarea>
+      </div>
+
+      <div class="flex gap-3">
+        <button type="submit" class="btn btn-primary flex-1">Submit Application</button>
+        <button type="reset" class="btn btn-ghost">Reset</button>
+      </div>
+    </form>
+
+    <div id="form-message" class="hidden mt-4 p-4 rounded-lg"></div>
+  </section>
+
+  <script>
+    import { apiGet, apiPost, esc } from '../../lib/api';
+
+    // ── Hydrate class options ──
+    (async function loadClasses() {
+      const select = document.getElementById('ad-appliedClass') as HTMLSelectElement;
+      try {
+        const res = await apiGet<{ success: boolean; data: any[] }>('/api/school/classes');
+        const classes = (res.data ?? []).filter((c) => c.active !== false);
+        if (!classes.length) {
+          select.innerHTML = '<option value="">No classes available — type your class in Additional Information</option>';
+          return;
+        }
+        select.innerHTML = '<option value="">Select a class...</option>' +
+          classes.map((cls) => `<option value="${esc(cls.name)}">${esc(cls.name)} (${esc(String(cls.level || '').replace('-', ' '))})</option>`).join('');
+      } catch {
+        select.innerHTML = '<option value="">Could not load classes — please check your connection</option>';
+      }
+    })();
+
+    // ── Client-side validation mirroring the original required fields ──
+    const REQUIRED = [
+      { name: 'studentFirstName', label: 'Student first name' },
+      { name: 'studentLastName', label: 'Student last name' },
+      { name: 'studentDateOfBirth', label: 'Date of birth' },
+      { name: 'studentGender', label: 'Gender' },
+      { name: 'appliedClass', label: 'Class' },
+      { name: 'guardianName', label: 'Guardian name' },
+      { name: 'guardianPhone', label: 'Guardian phone' },
+      { name: 'guardianEmail', label: 'Guardian email', email: true },
+      { name: 'address', label: 'Address' },
+    ];
+
+    function showError(name: string, message: string | null) {
+      const input = document.getElementById('ad-' + name) as HTMLElement | null;
+      const err = input?.closest('div')?.querySelector('.field-error') as HTMLElement | null;
+      if (err) {
+        if (message) {
+          err.textContent = message;
+          err.classList.remove('hidden');
+          input?.classList.add('border-red-500');
+        } else {
+          err.classList.add('hidden');
+          input?.classList.remove('border-red-500');
+        }
+      }
+    }
+
+    function validate(data: Record<string, string>): string | null {
+      for (const field of REQUIRED) {
+        const value = (data[field.name] || '').trim();
+        if (!value) {
+          showError(field.name, field.label + ' is required.');
+          return field.label + ' is required.';
+        }
+        if (field.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+          showError(field.name, 'Please enter a valid email address.');
+          return 'Please enter a valid email address.';
+        }
+        showError(field.name, null);
+      }
+      return null;
+    }
+
+    const msg = document.getElementById('form-message') as HTMLDivElement;
+    function setMessage(html: string, ok: boolean) {
+      msg.className = 'mt-4 p-4 rounded-lg';
+      msg.style.background = ok ? 'rgb(30,64,175,0.1)' : 'rgb(220,38,38,0.1)';
+      msg.style.color = ok ? 'var(--color-primary)' : '#DC2626';
+      msg.innerHTML = html;
+      msg.classList.remove('hidden');
+      msg.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    document.getElementById('admission-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target as HTMLFormElement;
+      const btn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+      const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+
+      const invalid = validate(data);
+      if (invalid) { setMessage(esc(invalid), false); return; }
+
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+
+      try {
+        const result = await apiPost<{ success: boolean; data?: { applicationId?: string }; error?: string }>('/api/school/admission', {
+          studentFirstName: data.studentFirstName.trim(),
+          studentLastName: data.studentLastName.trim(),
+          studentDateOfBirth: data.studentDateOfBirth,
+          studentGender: data.studentGender,
+          appliedClass: data.appliedClass,
+          previousSchool: (data.previousSchool || '').trim(),
+          guardianName: data.guardianName.trim(),
+          guardianPhone: data.guardianPhone.trim(),
+          guardianEmail: data.guardianEmail.trim(),
+          guardianOccupation: (data.guardianOccupation || '').trim(),
+          address: data.address.trim(),
+          additionalInfo: (data.additionalInfo || '').trim(),
+        });
+        const applicationId = result?.data?.applicationId || result?.data?.application_id;
+        setMessage(
+          'Application submitted successfully!' + (applicationId ? ' Your application ID is <strong>' + esc(applicationId) + '</strong>.' : '') + ' We will contact you within 5 business days.',
+          true,
+        );
+        form.reset();
+      } catch (err: any) {
+        setMessage(esc(err?.message || 'Submission failed') + '. Please try again or contact us directly.', false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Application';
+      }
+    });
+  </script>
+</PlatformLayout>

@@ -1,0 +1,81 @@
+---
+import PlatformLayout from '../../../layouts/PlatformLayout.astro';
+// BismiLLAH — static shell; wiki articles are fetched live from the BirrStack
+// pair backend (/api/school/wiki).
+---
+
+<PlatformLayout title="Wiki / Knowledgebase - Sharafatadeen School" platform="school">
+  <section class="container-app py-12">
+    <h1 class="text-3xl md:text-4xl font-extrabold mb-4">Knowledgebase</h1>
+    <p style="color: var(--color-muted);" class="mb-8">Browse articles, guides, and resources for students, parents, and staff.</p>
+
+    <div id="wiki-filters" class="flex flex-wrap gap-2 mb-8 hidden"></div>
+
+    <div id="wiki-list" class="space-y-6" aria-live="polite"></div>
+    <div id="wiki-feedback" class="mt-4"></div>
+  </section>
+
+  <script>
+    import { apiGet, esc, skeletonCards, emptyState, errorState } from '../../../lib/api';
+
+    const listEl = document.getElementById('wiki-list') as HTMLDivElement;
+    const filterEl = document.getElementById('wiki-filters') as HTMLDivElement;
+    const fbEl = document.getElementById('wiki-feedback') as HTMLDivElement;
+
+    function render(articles: any[]) {
+      if (!articles.length) {
+        listEl.innerHTML = emptyState('No wiki articles available yet.');
+        return;
+      }
+      const articlesByCategory = new Map<string, any[]>();
+      articles.forEach((article) => {
+        const cat = article.category || 'Uncategorized';
+        if (!articlesByCategory.has(cat)) articlesByCategory.set(cat, []);
+        (articlesByCategory.get(cat) as any[]).push(article);
+      });
+      listEl.innerHTML = [...articlesByCategory.entries()].map(([cat, catArticles]) => `
+        <div class="wiki-section" data-category="${esc(cat)}">
+          <h2 class="text-xl font-bold mb-3 flex items-center gap-2">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-primary);"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            ${esc(String(cat).replace(/-/g, ' '))}
+          </h2>
+          <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${catArticles.map((article) => `
+            <a href="/school/wiki/${esc(article.slug)}" class="card card-hover p-5 block">
+              <h3 class="font-bold text-sm mb-1">${esc(article.title)}</h3>
+              ${article.excerpt ? `<p class="text-xs" style="color: var(--color-muted);">${esc(String(article.excerpt).substring(0, 100))}</p>` : ''}
+            </a>`).join('')}
+          </div>
+        </div>`).join('');
+    }
+
+    function bindFilters(articles: any[]) {
+      const categories = [...new Set(articles.map((a) => a.category).filter(Boolean))];
+      if (!categories.length) return;
+      filterEl.classList.remove('hidden');
+      filterEl.innerHTML = `<button class="badge badge-primary" data-filter="all">All</button>` +
+        categories.map((cat: string) => `<button class="badge" style="background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-muted);" data-filter="${esc(cat)}">${esc(String(cat).replace(/-/g, ' '))}</button>`).join('');
+      filterEl.querySelectorAll('[data-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = (btn as HTMLElement).getAttribute('data-filter');
+          document.querySelectorAll('.wiki-section').forEach((section) => {
+            (section as HTMLElement).style.display = (filter === 'all' || section.getAttribute('data-category') === filter) ? '' : 'none';
+          });
+        });
+      });
+    }
+
+    (async function load() {
+      listEl.innerHTML = skeletonCards(3);
+      try {
+        const res = await apiGet<{ success: boolean; data: any[] }>('/api/school/wiki');
+        const articles = (res.data ?? []).slice(0, 100);
+        render(articles);
+        bindFilters(articles);
+      } catch (err) {
+        listEl.innerHTML = '';
+        fbEl.innerHTML = errorState(err);
+      }
+    })();
+  </script>
+</PlatformLayout>

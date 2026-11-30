@@ -1,0 +1,111 @@
+---
+import PlatformLayout from '../../../layouts/PlatformLayout.astro';
+// BismiLLAH — static shell (CF Pages zero-worker). The slug is read from
+// window.location.pathname at RUNTIME; the product is resolved from the live
+// shop catalog on the BirrStack pair backend, and "Add to Cart" keeps the
+// original localStorage cart mechanics.
+---
+
+<PlatformLayout title="Product - Sharafatadeen School" platform="school">
+  <section class="container-app py-12">
+    <a href="/school/shop" class="inline-flex items-center gap-2 text-sm mb-6" style="color: var(--color-muted);">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Back to Shop
+    </a>
+
+    <div id="product-detail" aria-live="polite"></div>
+  </section>
+
+  <script>
+    import { apiGet, esc, fmtMoney, renderMd, errorState, slugFromPath } from '../../../lib/api';
+
+    const detailEl = document.getElementById('product-detail') as HTMLDivElement;
+    const CART_KEY = 'school_shop_cart';
+
+    function getCart(): any[] {
+      try { return JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch { return []; }
+    }
+    function saveCart(cart: any[]) { localStorage.setItem(CART_KEY, JSON.stringify(cart)); }
+
+    async function fetchCatalog(): Promise<any[]> {
+      try {
+        const res = await apiGet<{ success: boolean; data: any[] }>('/api/school/shop');
+        const items = Array.isArray(res?.data) ? res.data : (Array.isArray(res as any) ? (res as any) : []);
+        if (items.length) return items;
+      } catch { /* fall through to the alternate path */ }
+      const alt = await apiGet<{ success: boolean; data: any[] }>('/api/school/shop/products');
+      return Array.isArray(alt?.data) ? alt.data : [];
+    }
+
+    (async function load() {
+      detailEl.innerHTML = `<div class="card p-10 text-center" style="color: var(--color-muted);">Loading product…</div>`;
+      const slug = slugFromPath(/^\/school\/shop\/([^/]+)\/?$/);
+      if (!slug || slug === 'cart' || slug === 'checkout') {
+        detailEl.innerHTML = errorState(new Error('Product not found.'));
+        return;
+      }
+      try {
+        const products = await fetchCatalog();
+        const raw = products.find((p) => (p.slug || p.id) === slug || p.slug === slug);
+        if (!raw) {
+          detailEl.innerHTML = errorState(new Error('Product not found.'));
+          return;
+        }
+        const product = {
+          ...raw,
+          _title: raw.title || raw.name || 'Product',
+          _image: raw.imageUrl || (Array.isArray(raw.images) ? raw.images[0] : raw.images) || '',
+          _stock: raw.stockQuantity !== undefined ? raw.stockQuantity : raw.stock,
+        };
+        const inStock = product._stock === undefined || product._stock > 0;
+        document.title = product._title + ' - School Shop | Sharafatadeen';
+        const descriptionHtml = await renderMd(product.description || '');
+        detailEl.innerHTML = `
+        <div class="grid lg:grid-cols-2 gap-8">
+          <div class="aspect-square rounded-xl overflow-hidden bg-[rgb(30,64,175,0.05)]">
+            ${product._image
+              ? `<img src="${esc(product._image)}" alt="${esc(product._title)}" class="w-full h-full object-cover" />`
+              : `<div class="w-full h-full flex items-center justify-center">
+                  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--color-primary);"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                </div>`}
+          </div>
+
+          <div>
+            ${product.category ? `<span class="badge badge-primary mb-3">${esc(String(product.category).replace(/-/g, ' '))}</span>` : ''}
+            <h1 class="text-3xl font-extrabold mb-4">${esc(product._title)}</h1>
+
+            <div class="text-3xl font-extrabold mb-6" style="color: var(--color-primary);">${product.price ? fmtMoney(product.price) : 'Free'}</div>
+
+            ${product.description ? `<div class="mb-6" style="color: var(--color-muted);">${descriptionHtml}</div>` : ''}
+
+            <dl class="space-y-3 text-sm mb-6">
+              ${product.sku ? `<div class="flex justify-between"><dt style="color: var(--color-muted);">SKU</dt><dd class="font-medium">${esc(product.sku)}</dd></div>` : ''}
+              ${product._stock !== undefined ? `<div class="flex justify-between"><dt style="color: var(--color-muted);">Availability</dt><dd class="font-medium">${inStock ? esc(product._stock) + ' in stock' : 'Out of stock'}</dd></div>` : ''}
+            </dl>
+
+            <button id="add-to-cart-btn" class="btn btn-primary w-full mb-3" ${inStock ? '' : 'disabled style="opacity: 0.5; cursor: not-allowed;"'}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+              ${inStock ? 'Add to Cart' : 'Out of Stock'}
+            </button>
+            <div id="cart-toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg text-sm font-medium" style="background: var(--color-primary); color: #fff;">Added to cart!</div>
+            <p class="text-xs text-center" style="color: var(--color-muted);">Free pickup available at the school office.</p>
+          </div>
+        </div>`;
+
+        document.getElementById('add-to-cart-btn')?.addEventListener('click', () => {
+          const cart = getCart();
+          const itemData = { id: product.id, title: product._title, price: product.price || 0, imageUrl: product._image, slug: product.slug || product.id };
+          const existing = cart.find((i) => i.id === itemData.id);
+          if (existing) existing.quantity += 1;
+          else cart.push({ ...itemData, quantity: 1 });
+          saveCart(cart);
+          const toast = document.getElementById('cart-toast');
+          toast?.classList.remove('hidden');
+          setTimeout(() => toast?.classList.add('hidden'), 2000);
+        });
+      } catch (err) {
+        detailEl.innerHTML = errorState(err);
+      }
+    })();
+  </script>
+</PlatformLayout>

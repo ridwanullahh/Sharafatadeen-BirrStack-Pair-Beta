@@ -1,0 +1,60 @@
+[
+  {
+    "platform": "global",
+    "siteName": "Sharafatadeen",
+    "tagline": "Excellence in Education",
+    "description": "Sharafatadeen Group of School - nurturing minds with knowledge and faith.",
+    "logoUrl": "https://sharafatadeen.com/favicon.svg",
+    "primaryColor": "#1E40AF",
+    "accentColor": "#F97316",
+    "contactEmail": "info@sharafatadeen.com",
+    "contactPhone": "+2348000000000",
+    "address": "Sharafatadeen Complex, Lagos, Nigeria",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        3.3792,
+        6.5244
+      ]
+    },
+    "socialLinks": {
+      "twitter": "https://twitter.com/sharafatadeen",
+      "facebook": "https://facebook.com/sharafatadeen",
+      "instagram": "https://instagram.com/sharafatadeen",
+      "youtube": "https://youtube.com/@sharafatadeen"
+    },
+    "paymentConfig": {
+      "provider": "paystack",
+      "currency": "NGN"
+    },
+    "metadata": {
+      "established": "2020"
+    },
+    "id": "platform_settings_0_mt1w9vwd"
+  },
+  {
+    "platform": "school",
+    "siteName": "Sharafatadeen Group of School",
+    "tagline": "Excellence in Education",
+    "description": "Nurturing minds with knowledge and faith - combining academic excellence with Islamic values.",
+    "contactEmail": "school@sharafatadeen.com",
+    "contactPhone": "+2348000000001",
+    "address": "Sharafatadeen School Campus, Lagos",
+    "socialLinks": {},
+    "paymentConfig": {
+      "provider": "paystack",
+      "currency": "NGN"
+    },
+    "metadata": {
+      "established": "2021",
+      "levels": [
+        "Primary",
+        "Junior Secondary",
+        "Senior Secondary"
+      ]
+    },
+    "id": "platform_settings_1_mt1w9vwd",
+    "primaryColor": "#1E40AF",
+    "accentColor": "#F97316"
+  }
+]

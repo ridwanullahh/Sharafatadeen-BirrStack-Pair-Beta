@@ -1,0 +1,125 @@
+---
+import PlatformLayout from '../../../layouts/PlatformLayout.astro';
+// BismiLLAH — static shell (CF Pages zero-worker). The slug is read from
+// window.location.pathname at RUNTIME and the item is fetched live from
+// /api/school/classes/:identifier on the BirrStack pair backend.
+---
+
+<PlatformLayout title="Class Details - Sharafatadeen School" platform="school">
+  <section class="container-app py-12">
+    <a href="/school/classes" class="inline-flex items-center gap-2 text-sm mb-6" style="color: var(--color-muted);">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Back to Classes
+    </a>
+
+    <div id="class-detail" aria-live="polite"></div>
+  </section>
+
+  <section id="related-section" class="container-app py-12 hidden">
+    <h2 id="related-title" class="text-2xl font-bold mb-6">Other Classes</h2>
+    <div id="related-classes" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+  </section>
+
+  <script>
+    import { apiGet, esc, renderMd, errorState, slugFromPath } from '../../../lib/api';
+
+    const detailEl = document.getElementById('class-detail') as HTMLDivElement;
+
+    function render(cls: any, descriptionHtml: string, curriculumHtml: string): string {
+      const enrollmentPct = cls.capacity ? Math.min(100, ((cls.currentEnrollment || 0) / cls.capacity) * 100) : 0;
+      return `
+      <div class="grid lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-2">
+          <div class="flex items-center gap-3 mb-6">
+            <h1 class="text-3xl md:text-4xl font-extrabold">${esc(cls.name)}</h1>
+            ${cls.active !== false ? `<span class="badge badge-primary">Active</span>` : `<span class="badge" style="background: rgb(220,38,38,0.1); color: #DC2626;">Inactive</span>`}
+          </div>
+
+          <span class="badge badge-accent mb-6">${cls.level ? esc(String(cls.level).replace(/-/g, ' ')) : 'N/A'}</span>
+
+          ${cls.description ? `
+          <div class="card p-6 mb-6">
+            <h2 class="text-xl font-bold mb-4">About This Class</h2>
+            <div>${descriptionHtml}</div>
+          </div>` : ''}
+
+          ${cls.curriculum ? `
+          <div class="card p-6 mb-6">
+            <h2 class="text-xl font-bold mb-4">Curriculum</h2>
+            <div>${curriculumHtml}</div>
+          </div>` : ''}
+        </div>
+
+        <aside class="space-y-6">
+          <div class="card p-6">
+            <h3 class="font-bold mb-4">Class Details</h3>
+            <dl class="space-y-4 text-sm">
+              ${cls.teacherName ? `<div class="flex justify-between"><dt style="color: var(--color-muted);">Teacher</dt><dd class="font-medium">${esc(cls.teacherName)}</dd></div>` : ''}
+              ${cls.level ? `<div class="flex justify-between"><dt style="color: var(--color-muted);">Level</dt><dd class="font-medium">${esc(String(cls.level).replace(/-/g, ' '))}</dd></div>` : ''}
+              ${cls.schedule ? `<div class="flex justify-between"><dt style="color: var(--color-muted);">Schedule</dt><dd class="font-medium">${esc(cls.schedule)}</dd></div>` : ''}
+              ${cls.room ? `<div class="flex justify-between"><dt style="color: var(--color-muted);">Room</dt><dd class="font-medium">${esc(cls.room)}</dd></div>` : ''}
+            </dl>
+          </div>
+
+          ${cls.capacity ? `
+          <div class="card p-6">
+            <h3 class="font-bold mb-4">Enrollment</h3>
+            <div class="text-center mb-4">
+              <div class="text-4xl font-extrabold" style="color: var(--color-primary);">${esc(cls.currentEnrollment ?? 0)}</div>
+              <div class="text-sm" style="color: var(--color-muted);">of ${esc(cls.capacity)} seats</div>
+            </div>
+            <div class="w-full h-3 rounded-full" style="background: var(--color-border);">
+              <div class="h-3 rounded-full transition-all" style="background: var(--color-primary); width: ${enrollmentPct}%;"></div>
+            </div>
+            <p class="text-xs mt-2 text-center" style="color: var(--color-muted);">${esc((cls.capacity || 0) - (cls.currentEnrollment || 0))} seats remaining</p>
+          </div>` : ''}
+
+          <a href="/school/admission" class="btn btn-primary w-full">Enroll Now</a>
+        </aside>
+      </div>`;
+    }
+
+    (async function load() {
+      detailEl.innerHTML = `<div class="card p-10 text-center" style="color: var(--color-muted);">Loading class…</div>`;
+      const slug = slugFromPath(/^\/school\/classes\/([^/]+)\/?$/);
+      if (!slug) {
+        detailEl.innerHTML = errorState(new Error('Class not found.'));
+        return;
+      }
+      try {
+        const res = await apiGet<{ success: boolean; data: any }>('/api/school/classes/' + encodeURIComponent(slug));
+        const cls = res.data;
+        if (!cls) {
+          detailEl.innerHTML = errorState(new Error('Class not found.'));
+          return;
+        }
+        const [descriptionHtml, curriculumHtml] = await Promise.all([
+          renderMd(cls.description || ''),
+          renderMd(cls.curriculum || ''),
+        ]);
+        document.title = cls.name + ' - Classes | Sharafatadeen';
+        detailEl.innerHTML = render(cls, descriptionHtml, curriculumHtml);
+
+        // Related classes (same level, different slug) — fetched from the live list
+        if (cls.level) {
+          try {
+            const listRes = await apiGet<{ success: boolean; data: any[] }>('/api/school/classes');
+            const related = (listRes.data ?? []).filter((c: any) => c.level === cls.level && c.slug !== cls.slug).slice(0, 3);
+            if (related.length) {
+              const relSection = document.getElementById('related-section')!;
+              document.getElementById('related-title')!.textContent = 'Other ' + String(cls.level).replace(/-/g, ' ') + ' Classes';
+              (document.getElementById('related-classes') as HTMLDivElement).innerHTML = related.map((c: any) => `
+                <a href="/school/classes/${esc(c.slug)}" class="card card-hover p-6">
+                  <h3 class="font-bold mb-2">${esc(c.name)}</h3>
+                  <p class="text-sm" style="color: var(--color-muted);">${esc(c.teacherName || 'TBD')} -- ${esc(c.schedule || '')}</p>
+                </a>`).join('');
+              relSection.classList.remove('hidden');
+            }
+          } catch { /* related list is optional */ }
+        }
+      } catch (err) {
+        detailEl.innerHTML = errorState(err);
+      }
+    })();
+  </script>
+</PlatformLayout>

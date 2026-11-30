@@ -1,0 +1,79 @@
+---
+import PlatformLayout from '../../../layouts/PlatformLayout.astro';
+// BismiLLAH — static shell; library books are fetched live from the BirrStack
+// pair backend (/api/school/library).
+---
+
+<PlatformLayout title="E-Library - Sharafatadeen School" platform="school">
+  <section class="container-app py-12">
+    <h1 class="text-3xl md:text-4xl font-extrabold mb-4">E-Library</h1>
+    <p style="color: var(--color-muted);" class="mb-8">Access our digital library of Islamic studies, academics, and reference materials.</p>
+
+    <div id="books-filters" class="flex flex-wrap gap-2 mb-8 hidden"></div>
+
+    <div id="books-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" aria-live="polite"></div>
+    <div id="books-feedback" class="mt-4"></div>
+  </section>
+
+  <script>
+    import { apiGet, esc, skeletonCards, emptyState, errorState } from '../../../lib/api';
+
+    const gridEl = document.getElementById('books-grid') as HTMLDivElement;
+    const filterEl = document.getElementById('books-filters') as HTMLDivElement;
+    const fbEl = document.getElementById('books-feedback') as HTMLDivElement;
+
+    function bookCard(book: any): string {
+      return `
+      <div class="card card-hover overflow-hidden book-card" data-category="${esc(book.category || '')}">
+        <div class="aspect-[3/4] bg-[rgb(30,64,175,0.05)] relative">
+          ${book.coverImageUrl
+            ? `<img src="${esc(book.coverImageUrl)}" alt="${esc(book.title)}" class="w-full h-full object-cover" loading="lazy" />`
+            : `<div class="w-full h-full flex items-center justify-center p-6">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--color-primary);"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              </div>`}
+          ${book.fileUrl ? `<div class="absolute top-2 right-2"><span class="badge badge-primary">Digital</span></div>` : ''}
+        </div>
+        <div class="p-5">
+          <h2 class="font-bold mb-1 line-clamp-1">${esc(book.title)}</h2>
+          ${book.author ? `<p class="text-sm mb-2" style="color: var(--color-muted);">by ${esc(book.author)}</p>` : ''}
+          ${book.category ? `<span class="badge badge-accent mb-3">${esc(String(book.category).replace(/-/g, ' '))}</span>` : ''}
+          <a href="/school/library/${esc(book.slug)}" class="btn btn-outline w-full">View Details</a>
+        </div>
+      </div>`;
+    }
+
+    function bindFilters(books: any[]) {
+      const categories = [...new Set(books.map((b) => b.category).filter(Boolean))];
+      if (!categories.length) return;
+      filterEl.classList.remove('hidden');
+      filterEl.innerHTML = `<button class="badge badge-primary" data-filter="all">All</button>` +
+        categories.map((cat: string) => `<button class="badge" style="background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-muted);" data-filter="${esc(cat)}">${esc(String(cat).replace(/-/g, ' '))}</button>`).join('');
+      filterEl.querySelectorAll('[data-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = (btn as HTMLElement).getAttribute('data-filter');
+          document.querySelectorAll('.book-card').forEach((card) => {
+            (card as HTMLElement).style.display = (filter === 'all' || card.getAttribute('data-category') === filter) ? '' : 'none';
+          });
+        });
+      });
+    }
+
+    (async function load() {
+      gridEl.innerHTML = skeletonCards(6);
+      try {
+        const res = await apiGet<{ success: boolean; data: any[] }>('/api/school/library');
+        const books = (res.data ?? []).slice(0, 50);
+        if (!books.length) {
+          gridEl.innerHTML = '';
+          fbEl.innerHTML = emptyState('No books available in the library yet.');
+          return;
+        }
+        gridEl.innerHTML = books.map(bookCard).join('');
+        bindFilters(books);
+      } catch (err) {
+        gridEl.innerHTML = '';
+        fbEl.innerHTML = errorState(err);
+      }
+    })();
+  </script>
+</PlatformLayout>

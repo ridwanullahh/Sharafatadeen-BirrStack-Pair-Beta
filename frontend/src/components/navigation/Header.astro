@@ -1,0 +1,441 @@
+---
+/**
+ * Sharafatadeen Header - distinct design:
+ *  - Top contact bar (phone/email) above main nav
+ *  - Logo: shield + crescent SVG (different from Minhaajulhudaa's shield-only)
+ *  - Horizontal nav with dropdown support
+ *  - Pill-shaped buttons with gradient hovers
+ *  - Decorative search bar
+ *  - Mobile drawer slides from LEFT (Minhaajulhudaa slides from right) with scale animation
+ */
+import { NAV_ITEMS, BRAND } from '../../lib/constants';
+import LanguageSelector from '../LanguageSelector.astro';
+
+interface Props {
+  platform?: string;
+  currentPath?: string;
+}
+
+const { platform = 'school', currentPath = Astro.url.pathname } = Astro.props;
+const navItems = NAV_ITEMS[platform as keyof typeof NAV_ITEMS] || [];
+
+// Group nav items into main + dropdown "More"
+const mainNav = navItems.slice(0, 6);
+const moreNav = navItems.slice(6);
+---
+
+<a href="#main-content" class="skip-link">Skip to content</a>
+
+<!-- ============ Top Contact Bar ============ -->
+<div class="hidden md:block text-white text-xs" style="background: linear-gradient(90deg, var(--color-primary) 0%, #166534 100%);">
+  <div class="container-app flex items-center justify-between h-9">
+    <div class="flex items-center gap-4">
+      <a href={`tel:${BRAND.contact.phone.replace(/\s/g, '')}`} class="flex items-center gap-1.5 hover:opacity-80 transition-opacity">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+        <span>{BRAND.contact.phoneDisplay}</span>
+      </a>
+      <span class="topbar-divider"></span>
+      <a href={`mailto:${BRAND.contact.email}`} class="flex items-center gap-1.5 hover:opacity-80 transition-opacity">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+          <polyline points="22,6 12,13 2,6"/>
+        </svg>
+        <span>{BRAND.contact.email}</span>
+      </a>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="opacity-90 italic arabic" dir="rtl">بسم الله الرحمن الرحيم</span>
+      <span class="topbar-divider"></span>
+      <span class="opacity-90">Mon – Fri: 8:00 AM – 4:00 PM</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Main Header ============ -->
+<header class="sticky top-0 z-50 backdrop-blur-lg border-b" style="background: color-mix(in srgb, var(--color-surface) 92%, transparent); border-color: var(--color-border);">
+  <div class="container-app flex items-center justify-between h-18 py-2.5">
+    <!-- Logo + Brand Name -->
+    <a href="/school" class="flex items-center gap-3 group shrink-0" aria-label="Sharafatadeen Home">
+      <!-- Distinct Shield + Crescent logo -->
+      <svg width="44" height="44" viewBox="0 0 64 64" class="shrink-0 transition-transform group-hover:scale-105">
+        <defs>
+          <linearGradient id="sharaf-shield-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#15803D"/>
+            <stop offset="100%" stop-color="#166534"/>
+          </linearGradient>
+        </defs>
+        <!-- Shield shape -->
+        <path d="M32 4 L56 14 V32 C56 46 46 56 32 60 C18 56 8 46 8 32 V14 Z" fill="url(#sharaf-shield-grad)" stroke="#EAB308" stroke-width="2" stroke-linejoin="round"/>
+        <!-- Crescent moon -->
+        <path d="M40 22 a14 14 0 1 1 0 20 a11 11 0 1 0 0 -20 z" fill="#EAB308"/>
+        <!-- Small star -->
+        <circle cx="44" cy="32" r="2.5" fill="#FEFCE8"/>
+        <!-- Book base line -->
+        <path d="M18 48 Q32 52 46 48" stroke="#FEFCE8" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.85"/>
+      </svg>
+      <div class="flex flex-col leading-tight">
+        <span class="font-bold text-base hidden sm:block" style="font-family: var(--font-heading); letter-spacing: -0.01em;">
+          Sharafatadeen
+        </span>
+        <span class="text-[10px] uppercase tracking-[0.18em] hidden sm:block" style="color: var(--color-muted); font-weight: 600;">
+          Group of School
+        </span>
+      </div>
+    </a>
+
+    <!-- Desktop Nav with Dropdown -->
+    <nav class="hidden lg:flex items-center gap-1" aria-label="Main navigation">
+      {mainNav.map((item) => {
+        const isActive = currentPath === item.href;
+        return (
+          <a
+            href={item.href}
+            class:list={[
+              'relative px-4 py-2 rounded-full text-sm font-medium transition-all duration-200',
+              isActive ? 'text-white' : 'hover:text-[var(--color-primary)]'
+            ]}
+            style={isActive ? 'background: linear-gradient(135deg, var(--color-primary) 0%, #166534 100%); box-shadow: var(--shadow-green-glow);' : ''}
+            aria-current={isActive ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+      {moreNav.length > 0 && (
+        <div class="relative" data-dropdown>
+          <button
+            type="button"
+            class="flex items-center gap-1 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 hover:text-[var(--color-primary)]"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >
+            More
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="dropdown-chevron transition-transform">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <div class="dropdown-menu absolute top-full right-0 mt-2 w-56 rounded-2xl shadow-xl border overflow-hidden hidden opacity-0 scale-95 transition-all duration-200 origin-top-right"
+            style="background: var(--color-surface); border-color: var(--color-border);">
+            <div class="p-2">
+              {moreNav.map((item) => (
+                <a
+                  href={item.href}
+                  class:list={[
+                    'flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-colors',
+                    currentPath === item.href ? 'text-[var(--color-primary)]' : ''
+                  ]}
+                  style={currentPath === item.href ? 'background: rgb(21 128 61 / 0.10);' : ''}
+                >
+                  <span class="w-1.5 h-1.5 rounded-full" style={currentPath === item.href ? 'background: var(--color-primary);' : 'background: var(--color-border);'}></span>
+                  {item.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </nav>
+
+    <!-- Right: Search + Language + Theme + Mobile -->
+    <div class="flex items-center gap-2">
+      <!-- Decorative Search (desktop) -->
+      <form role="search" class="hidden xl:flex items-center rounded-full border bg-[var(--color-surface)] px-3 py-1.5 w-52 focus-within:border-[var(--color-primary)] transition-colors" style="border-color: var(--color-border);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-muted);">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="search" placeholder="Search…" class="bg-transparent border-0 outline-none ml-2 text-sm flex-1 min-w-0" aria-label="Search site"/>
+      </form>
+
+      <div class="hidden md:block">
+        <LanguageSelector variant="full" instanceId="desktop" />
+      </div>
+      <div class="md:hidden">
+        <LanguageSelector variant="icon" instanceId="mobile-header" />
+      </div>
+
+      <!-- Theme Toggle -->
+      <button id="theme-toggle" class="w-10 h-10 rounded-full flex items-center justify-center border transition-all hover:scale-110" style="border-color: var(--color-border);" aria-label="Toggle theme">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="theme-icon-light">
+          <circle cx="12" cy="12" r="5"/>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="theme-icon-dark" style="display:none;">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+
+      <!-- Apply CTA (desktop) -->
+      <a href="/school/admission" class="btn btn-primary hidden lg:inline-flex text-sm">Apply Now</a>
+
+      <!-- Mobile Menu Button -->
+      <button
+        id="mobile-menu-btn"
+        class="lg:hidden w-10 h-10 rounded-full flex items-center justify-center border transition-all hover:scale-110"
+        style="border-color: var(--color-border); background: var(--color-primary); color: white;"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="menu-icon-open">
+          <path d="M3 12h18M3 6h18M3 18h18"/>
+        </svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="menu-icon-close" style="display:none;">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ Mobile Drawer Overlay ============ -->
+<div id="mobile-drawer-overlay" class="lg:hidden fixed inset-0 z-[60] hidden opacity-0 transition-opacity duration-300" style="background: rgb(0 0 0 / 0.55); backdrop-filter: blur(6px);"></div>
+
+<!-- ============ Mobile Drawer (slide-in from LEFT, slide+scale) ============ -->
+<aside
+  id="mobile-drawer"
+  class="lg:hidden fixed top-0 left-0 bottom-0 z-[70] w-[320px] max-w-[88vw] hidden flex flex-col rounded-r-3xl overflow-hidden"
+  style="background: var(--color-surface); box-shadow: 8px 0 32px rgb(26 46 26 / 0.18); border-right: 1px solid var(--color-border);"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Navigation menu"
+>
+  <!-- Drawer Header (green gradient banner) -->
+  <div class="relative px-5 py-5 text-white" style="background: linear-gradient(135deg, var(--color-primary) 0%, #166534 100%);">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <svg width="36" height="36" viewBox="0 0 64 64" class="shrink-0">
+          <path d="M32 4 L56 14 V32 C56 46 46 56 32 60 C18 56 8 46 8 32 V14 Z" fill="rgb(255 255 255 / 0.15)" stroke="#EAB308" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M40 22 a14 14 0 1 1 0 20 a11 11 0 1 0 0 -20 z" fill="#EAB308"/>
+        </svg>
+        <div class="flex flex-col leading-tight">
+          <span class="font-bold text-sm" style="font-family: var(--font-heading);">Sharafatadeen</span>
+          <span class="text-[10px] uppercase tracking-widest opacity-80">Group of School</span>
+        </div>
+      </div>
+      <button
+        id="mobile-drawer-close"
+        class="w-9 h-9 rounded-full flex items-center justify-center bg-white/15 hover:bg-white/25 transition-colors"
+        aria-label="Close menu"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Drawer Nav (scrollable) -->
+  <nav class="flex-1 overflow-y-auto p-3" aria-label="Mobile navigation">
+    <div class="text-[11px] font-semibold uppercase tracking-wider px-3 py-2 mb-1" style="color: var(--color-muted);">Explore</div>
+    {navItems.map((item) => (
+      <a
+        href={item.href}
+        class:list={[
+          'flex items-center gap-3 px-3 py-3 rounded-2xl text-sm font-medium transition-all duration-200 mb-1',
+          currentPath === item.href ? 'bg-[rgb(21,128,61,0.10)]' : 'hover:bg-[rgb(21,128,61,0.06)]'
+        ]}
+        style={currentPath === item.href ? 'color: var(--color-primary); border-left: 3px solid var(--color-primary); padding-left: 12px;' : ''}
+        data-drawer-link
+      >
+        <span class="w-1.5 h-1.5 rounded-full" style={currentPath === item.href ? 'background: var(--color-accent);' : 'background: var(--color-border);'}></span>
+        <span class="flex-1">{item.label}</span>
+        {currentPath === item.href && (
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: var(--color-primary);">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        )}
+      </a>
+    ))}
+
+    <!-- Language in drawer -->
+    <div class="border-t mt-4 pt-4" style="border-color: var(--color-border);">
+      <div class="text-[11px] font-semibold uppercase tracking-wider px-3 py-2 mb-1" style="color: var(--color-muted);">Language</div>
+      <div class="px-3">
+        <LanguageSelector variant="full" instanceId="mobile-drawer" />
+      </div>
+    </div>
+  </nav>
+
+  <!-- Drawer Footer -->
+  <div class="p-4 border-t" style="border-color: var(--color-border);">
+    <a href="/school/admission" class="btn btn-primary w-full text-sm mb-2" data-drawer-link>Apply for Admission</a>
+    <a href="/admin" class="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-2xl text-sm font-medium border transition-colors hover:bg-[rgb(21,128,61,0.06)]" style="border-color: var(--color-border);" data-drawer-link>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="7" height="7"/>
+        <rect x="14" y="3" width="7" height="7"/>
+        <rect x="14" y="14" width="7" height="7"/>
+        <rect x="3" y="14" width="7" height="7"/>
+      </svg>
+      Admin Panel
+    </a>
+  </div>
+</aside>
+
+<style is:global>
+  .h-18 { height: 4.5rem; }
+
+  .skip-link {
+    position: absolute;
+    top: -40px;
+    left: 0;
+    background: var(--color-primary);
+    color: white;
+    padding: 8px 16px;
+    z-index: 9999;
+    text-decoration: none;
+    border-radius: 0 0 4px 0;
+    transition: top 0.2s;
+  }
+  .skip-link:focus {
+    top: 0;
+  }
+
+  /* Mobile drawer slides from LEFT with scale (distinct from Minhaajulhudaa's right slide) */
+  #mobile-drawer {
+    transform: translateX(-100%) scale(0.95);
+    transform-origin: left center;
+    transition: transform 0.35s cubic-bezier(0.34, 1.2, 0.64, 1), opacity 0.3s ease;
+    opacity: 0;
+  }
+  #mobile-drawer.open {
+    transform: translateX(0) scale(1) !important;
+    opacity: 1;
+  }
+  #mobile-drawer-overlay {
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+  }
+  #mobile-drawer-overlay.open {
+    opacity: 1;
+  }
+  body.drawer-open {
+    overflow: hidden;
+  }
+
+  /* Dropdown */
+  [data-dropdown] .dropdown-menu {
+    pointer-events: none;
+  }
+  [data-dropdown].open .dropdown-menu {
+    display: block !important;
+    opacity: 1 !important;
+    transform: scale(1) !important;
+    pointer-events: auto;
+  }
+  [data-dropdown].open .dropdown-chevron {
+    transform: rotate(180deg);
+  }
+</style>
+
+<script is:inline>
+  // Theme toggle
+  function setupThemeToggle() {
+    var toggle = document.getElementById('theme-toggle');
+    var lightIcon = document.querySelector('.theme-icon-light');
+    var darkIcon = document.querySelector('.theme-icon-dark');
+    if (!toggle || !lightIcon || !darkIcon) return;
+
+    function updateIcons() {
+      var theme = document.documentElement.getAttribute('data-theme');
+      if (theme === 'dark') {
+        lightIcon.style.display = 'none';
+        darkIcon.style.display = 'block';
+      } else {
+        lightIcon.style.display = 'block';
+        darkIcon.style.display = 'none';
+      }
+    }
+    updateIcons();
+
+    toggle.addEventListener('click', function() {
+      var current = document.documentElement.getAttribute('data-theme');
+      var next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('sharaf-theme', next);
+      updateIcons();
+    });
+  }
+
+  // Mobile drawer - slide from LEFT
+  function setupMobileDrawer() {
+    var btn = document.getElementById('mobile-menu-btn');
+    var drawer = document.getElementById('mobile-drawer');
+    var overlay = document.getElementById('mobile-drawer-overlay');
+    var closeBtn = document.getElementById('mobile-drawer-close');
+    if (!btn || !drawer || !overlay || !closeBtn) return;
+
+    var menuIconOpen = btn.querySelector('.menu-icon-open');
+    var menuIconClose = btn.querySelector('.menu-icon-close');
+
+    function openDrawer() {
+      drawer.classList.remove('hidden');
+      overlay.classList.remove('hidden');
+      void drawer.offsetWidth; // reflow
+      drawer.classList.add('open');
+      overlay.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      document.body.classList.add('drawer-open');
+      if (menuIconOpen) menuIconOpen.style.display = 'none';
+      if (menuIconClose) menuIconClose.style.display = 'block';
+    }
+
+    function closeDrawer() {
+      drawer.classList.remove('open');
+      overlay.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('drawer-open');
+      if (menuIconOpen) menuIconOpen.style.display = 'block';
+      if (menuIconClose) menuIconClose.style.display = 'none';
+      setTimeout(function() {
+        drawer.classList.add('hidden');
+        overlay.classList.add('hidden');
+      }, 350);
+    }
+
+    btn.addEventListener('click', openDrawer);
+    closeBtn.addEventListener('click', closeDrawer);
+    overlay.addEventListener('click', closeDrawer);
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && drawer.classList.contains('open')) {
+        closeDrawer();
+      }
+    });
+
+    drawer.querySelectorAll('[data-drawer-link]').forEach(function(link) {
+      link.addEventListener('click', closeDrawer);
+    });
+  }
+
+  // Desktop dropdown
+  function setupDropdowns() {
+    document.querySelectorAll('[data-dropdown]').forEach(function(dd) {
+      var btn = dd.querySelector('button');
+      if (!btn) return;
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        var isOpen = dd.classList.contains('open');
+        document.querySelectorAll('[data-dropdown]').forEach(function(other) {
+          if (other !== dd) other.classList.remove('open');
+        });
+        dd.classList.toggle('open');
+        btn.setAttribute('aria-expanded', !isOpen);
+      });
+    });
+    document.addEventListener('click', function(e) {
+      document.querySelectorAll('[data-dropdown]').forEach(function(dd) {
+        if (!dd.contains(e.target)) {
+          dd.classList.remove('open');
+          var btn = dd.querySelector('button');
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    });
+  }
+
+  setupThemeToggle();
+  setupMobileDrawer();
+  setupDropdowns();
+</script>

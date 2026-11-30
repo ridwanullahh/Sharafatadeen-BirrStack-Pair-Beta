@@ -1,0 +1,51 @@
+[
+  {
+    "email": "admin@sharafatadeen.com",
+    "passwordHash": "$2a$10$qJxQwaN4L3pwrRrdT.PVU.1F.plnSB8WtUDL6XqO6jkfC915zcFVi",
+    "name": "Super Admin",
+    "role": "super_admin",
+    "platforms": [
+      "school"
+    ],
+    "phone": "+2348000000000",
+    "lastLoginAt": null,
+    "active": true,
+    "metadata": {
+      "title": "System Administrator"
+    },
+    "id": "platform_admins_0_mt1w9vwa",
+    "slug": "super-admin"
+  },
+  {
+    "email": "school.admin@sharafatadeen.com",
+    "passwordHash": "$2a$10$qJxQwaN4L3pwrRrdT.PVU.1F.plnSB8WtUDL6XqO6jkfC915zcFVi",
+    "name": "Ustadh Abdurrahman Adeyemi",
+    "role": "platform_admin",
+    "platforms": [
+      "school"
+    ],
+    "phone": "+2348000000001",
+    "active": true,
+    "metadata": {
+      "title": "School Principal"
+    },
+    "id": "platform_admins_1_mt1w9vwa",
+    "slug": "ustadh-abdurrahman-adeyemi"
+  },
+  {
+    "email": "principal@sharafatadeen.com",
+    "passwordHash": "$2a$10$qJxQwaN4L3pwrRrdT.PVU.1F.plnSB8WtUDL6XqO6jkfC915zcFVi",
+    "name": "Ustadh Yusuf Aliyu",
+    "role": "platform_admin",
+    "platforms": [
+      "school"
+    ],
+    "phone": "+2348000000002",
+    "active": true,
+    "metadata": {
+      "title": "School Principal"
+    },
+    "id": "platform_admins_2_mt1w9vwa",
+    "slug": "principal"
+  }
+]

@@ -1,0 +1,117 @@
+---
+import PlatformLayout from '../../../layouts/PlatformLayout.astro';
+// BismiLLAH — static shell (CF Pages zero-worker). The slug is read from
+// window.location.pathname at RUNTIME; the course and its lessons are fetched
+// live from /api/school/courses/:identifier and /api/school/lessons.
+---
+
+<PlatformLayout title="Course Details - Sharafatadeen School" platform="school">
+  <section class="container-app py-12">
+    <a href="/school/courses" class="inline-flex items-center gap-2 text-sm mb-6" style="color: var(--color-muted);">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Back to Courses
+    </a>
+
+    <div id="course-detail" aria-live="polite"></div>
+  </section>
+
+  <script>
+    import { apiGet, esc, fmtMoney, renderMd, errorState, slugFromPath } from '../../../lib/api';
+
+    const detailEl = document.getElementById('course-detail') as HTMLDivElement;
+
+    function render(course: any, descriptionHtml: string, lessons: any[]): string {
+      return `
+      <div class="grid lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-2">
+          <div class="aspect-video rounded-xl overflow-hidden mb-8 bg-[rgb(30,64,175,0.05)]">
+            ${course.thumbnailUrl
+              ? `<img src="${esc(course.thumbnailUrl)}" alt="${esc(course.title)}" class="w-full h-full object-cover" />`
+              : `<div class="w-full h-full flex items-center justify-center">
+                  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--color-primary);"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                </div>`}
+          </div>
+
+          ${course.category ? `<span class="badge badge-primary mb-3">${esc(String(course.category).replace(/-/g, ' '))}</span>` : ''}
+          <h1 class="text-3xl md:text-4xl font-extrabold mb-4">${esc(course.title)}</h1>
+
+          ${course.description ? `<div class="mb-8">${descriptionHtml}</div>` : ''}
+
+          ${lessons.length > 0 ? `
+          <div class="card p-6">
+            <h2 class="text-xl font-bold mb-4">Course Curriculum</h2>
+            <div class="space-y-3">
+              ${lessons.map((lesson, i) => `
+              <div class="flex items-center gap-4 p-3 rounded-lg" style="background: var(--color-background);">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0" style="background: rgb(30,64,175,0.1); color: var(--color-primary);">${i + 1}</div>
+                <div class="flex-1 min-w-0">
+                  <h3 class="font-medium text-sm">${esc(lesson.title)}</h3>
+                  ${lesson.duration ? `<span class="text-xs" style="color: var(--color-muted);">${esc(lesson.duration)}</span>` : ''}
+                </div>
+                ${lesson.lessonType || lesson.type ? `<span class="text-xs" style="color: var(--color-muted);">${esc(lesson.lessonType || lesson.type)}</span>` : ''}
+              </div>`).join('')}
+            </div>
+          </div>` : ''}
+        </div>
+
+        <aside class="space-y-6">
+          <div class="card p-6">
+            <div class="text-3xl font-extrabold mb-4" style="color: var(--color-primary);">
+              ${course.isFree ? 'Free' : (course.price ? fmtMoney(course.price) : '')}
+            </div>
+            <button class="btn btn-primary w-full mb-3">Enroll Now</button>
+            <dl class="space-y-3 text-sm mt-4">
+              ${course.instructorName ? `
+              <div class="flex items-center gap-2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-muted);"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span class="font-medium">${esc(course.instructorName)}</span>
+              </div>` : ''}
+              ${course.duration ? `
+              <div class="flex items-center gap-2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-muted);"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span class="font-medium">${esc(course.duration)}</span>
+              </div>` : ''}
+              ${course.level ? `
+              <div class="flex items-center gap-2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-muted);"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+                <span class="font-medium">${esc(course.level)}</span>
+              </div>` : ''}
+            </dl>
+          </div>
+        </aside>
+      </div>`;
+    }
+
+    (async function load() {
+      detailEl.innerHTML = `<div class="card p-10 text-center" style="color: var(--color-muted);">Loading course…</div>`;
+      const slug = slugFromPath(/^\/school\/courses\/([^/]+)\/?$/);
+      if (!slug) {
+        detailEl.innerHTML = errorState(new Error('Course not found.'));
+        return;
+      }
+      try {
+        const res = await apiGet<{ success: boolean; data: any }>('/api/school/courses/' + encodeURIComponent(slug));
+        const course = res.data;
+        if (!course) {
+          detailEl.innerHTML = errorState(new Error('Course not found.'));
+          return;
+        }
+        document.title = course.title + ' - E-Courses | Sharafatadeen';
+        const descriptionHtml = await renderMd(course.description || '');
+        let lessons: any[] = [];
+        if (course.id) {
+          try {
+            const lessonsRes = await apiGet<{ success: boolean; data: any[] }>('/api/school/lessons');
+            lessons = (lessonsRes.data ?? [])
+              .filter((l: any) => String(l.courseId) === String(course.id))
+              .sort((a: any, b: any) => (a.order ?? 0) - (b.order ?? 0))
+              .slice(0, 50);
+          } catch { /* lessons are optional */ }
+        }
+        detailEl.innerHTML = render(course, descriptionHtml, lessons);
+      } catch (err) {
+        detailEl.innerHTML = errorState(err);
+      }
+    })();
+  </script>
+</PlatformLayout>
