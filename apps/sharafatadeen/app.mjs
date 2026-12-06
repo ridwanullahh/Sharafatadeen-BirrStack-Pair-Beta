@@ -569,7 +569,6 @@ function publicContentRoutes() {
   add('/api/school/classes', 'classes', { sort: 'createdAt:asc', extra: (q) => (q.get('level') ? { field: 'level', op: 'eq', value: q.get('level') } : null) });
   add('/api/school/staff', 'staff');
   add('/api/school/blog', 'blog', { requiredStatus: 'published', searchFields: ['title', 'excerpt', 'content'] });
-  add('/api/school/blog/:slug', 'blog');
   add('/api/school/events', 'events');
   add('/api/school/announcements', 'announcements', { requiredStatus: 'active', statusKey: 'active' });
   add('/api/school/gallery', 'gallery');
@@ -579,20 +578,27 @@ function publicContentRoutes() {
   add('/api/school/lessons', 'lessons', { extra: (q) => (q.get('courseId') ? { field: 'courseId', op: 'eq', value: q.get('courseId') } : null), sort: 'createdAt:asc' });
   add('/api/school/pages/:slug', 'pages');
   // item by slug/id for slug-routed resources
-  routes.push({
-    method: 'GET', path: '/api/school/:resource/:identifier', auth: 'public', rate: 'public', cache: 15,
-    openapi: { summary: 'Public item by slug/uid/id (courses, programs, blog, classes, library, wiki)', tag: 'content' },
-    handler: h(async (ctx) => {
-      const resource = String(ctx.params.resource ?? '');
-      const identifier = String(ctx.params.identifier ?? '');
-      const map = { courses: 'courses', programs: 'programs', blog: 'blog', classes: 'classes', library: 'library', wiki: 'wiki', staff: 'staff', events: 'events', gallery: 'gallery' };
-      const col = map[resource];
-      if (!col) throw new AppError(404, 'Unknown resource', 'NOT_FOUND');
-      const doc = await repo.findByIdentifier(col, identifier);
-      if (!doc) throw new AppError(404, 'Not found', 'NOT_FOUND');
-      return ok(ctx, { data: doc });
-    }),
+  // BismiLLAH (1448 AH fix): the gateway router trie is static-first WITHOUT param
+  // backtracking, so the former `/api/school/:resource/:identifier` catch-all was
+  // shadowed by the sibling static list routes and single-item fetches 404'd
+  // ("route not found"). Register one explicit static-prefix route per resource.
+  const itemHandler = h(async (ctx) => {
+    const resource = String(ctx.params.resource ?? '');
+    const identifier = String(ctx.params.identifier ?? '');
+    const map = { courses: 'courses', programs: 'programs', blog: 'blog', classes: 'classes', library: 'library', wiki: 'wiki', staff: 'staff', events: 'events', gallery: 'gallery' };
+    const col = map[resource];
+    if (!col) throw new AppError(404, 'Unknown resource', 'NOT_FOUND');
+    const doc = await repo.findByIdentifier(col, identifier);
+    if (!doc) throw new AppError(404, 'Not found', 'NOT_FOUND');
+    return ok(ctx, { data: doc });
   });
+  for (const resource of Object.keys({ courses: 1, programs: 1, blog: 1, classes: 1, library: 1, wiki: 1, staff: 1, events: 1, gallery: 1 })) {
+    routes.push({
+      method: 'GET', path: `/api/school/${resource}/:identifier`, auth: 'public', rate: 'public', cache: 15,
+      openapi: { summary: `Public school ${resource} item by slug/uid/id`, tag: 'content' },
+      handler: itemHandler,
+    });
+  }
   return routes;
 }
 

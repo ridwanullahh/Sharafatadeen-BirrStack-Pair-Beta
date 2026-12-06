@@ -1,12 +1,30 @@
 # BismiLLAH — CF Pages _redirects (static asset serving layer — ZERO workers/functions).
 # Detail pages are client-rendered shells: any /school/<x>/<slug> URL rewrites (200)
 # to the view shell; the shell reads window.location.pathname and fetches the item
-# live from the BirrStack pair backend. Existing static assets ALWAYS take
-# precedence over these rules, so index pages serve directly.
-/school/classes/*      /school/classes/view/ 200
-/school/courses/*      /school/courses/view/ 200
-/school/library/*      /school/library/view/ 200
-/school/news/*         /school/news/view/ 200
-/school/programs/*     /school/programs/view/ 200
-/school/shop/*         /school/shop/view/ 200
-/school/wiki/*         /school/wiki/view/ 200
+# live from the BirrStack pair backend.
+# NOTE (1448 AH fix): on CF Pages a 200-rewrite rule takes precedence over static
+# assets at matching paths, so bare-splat rules shadowed the listing index pages.
+# Every section now uses single-segment :slug placeholders and explicit self-serve
+# rules for the listing index, so listing pages ALWAYS serve their real index.html
+# while true detail slugs rewrite to the view shell.
+/school/classes/           /school/classes/index.html 200
+/school/classes/index.html /school/classes/index.html 200
+/school/classes/:slug      /school/classes/view/ 200
+/school/courses/           /school/courses/index.html 200
+/school/courses/index.html /school/courses/index.html 200
+/school/courses/:slug      /school/courses/view/ 200
+/school/library/           /school/library/index.html 200
+/school/library/index.html /school/library/index.html 200
+/school/library/:slug      /school/library/view/ 200
+/school/news/              /school/news/index.html 200
+/school/news/index.html    /school/news/index.html 200
+/school/news/:slug         /school/news/view/ 200
+/school/programs/           /school/programs/index.html 200
+/school/programs/index.html /school/programs/index.html 200
+/school/programs/:slug      /school/programs/view/ 200
+/school/shop/              /school/shop/index.html 200
+/school/shop/index.html    /school/shop/index.html 200
+/school/shop/:slug         /school/shop/view/ 200
+/school/wiki/              /school/wiki/index.html 200
+/school/wiki/index.html    /school/wiki/index.html 200
+/school/wiki/:slug         /school/wiki/view/ 200
