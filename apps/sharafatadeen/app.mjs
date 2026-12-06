@@ -581,22 +581,19 @@ function publicContentRoutes() {
   // BismiLLAH (1448 AH fix): the gateway router trie is static-first WITHOUT param
   // backtracking, so the former `/api/school/:resource/:identifier` catch-all was
   // shadowed by the sibling static list routes and single-item fetches 404'd
-  // ("route not found"). Register one explicit static-prefix route per resource.
-  const itemHandler = h(async (ctx) => {
-    const resource = String(ctx.params.resource ?? '');
-    const identifier = String(ctx.params.identifier ?? '');
-    const map = { courses: 'courses', programs: 'programs', blog: 'blog', classes: 'classes', library: 'library', wiki: 'wiki', staff: 'staff', events: 'events', gallery: 'gallery' };
-    const col = map[resource];
-    if (!col) throw new AppError(404, 'Unknown resource', 'NOT_FOUND');
-    const doc = await repo.findByIdentifier(col, identifier);
-    if (!doc) throw new AppError(404, 'Not found', 'NOT_FOUND');
-    return ok(ctx, { data: doc });
-  });
-  for (const resource of Object.keys({ courses: 1, programs: 1, blog: 1, classes: 1, library: 1, wiki: 1, staff: 1, events: 1, gallery: 1 })) {
+  // ("route not found"). Register one explicit static-prefix route per resource;
+  // the handler closes over its resource (ctx.params carries only :identifier).
+  const SCHOOL_ITEM_COLS = { courses: 'courses', programs: 'programs', blog: 'blog', classes: 'classes', library: 'library', wiki: 'wiki', staff: 'staff', events: 'events', gallery: 'gallery' };
+  for (const [resource, col] of Object.entries(SCHOOL_ITEM_COLS)) {
     routes.push({
       method: 'GET', path: `/api/school/${resource}/:identifier`, auth: 'public', rate: 'public', cache: 15,
       openapi: { summary: `Public school ${resource} item by slug/uid/id`, tag: 'content' },
-      handler: itemHandler,
+      handler: h(async (ctx) => {
+        const identifier = String(ctx.params.identifier ?? '');
+        const doc = await repo.findByIdentifier(col, identifier);
+        if (!doc) throw new AppError(404, 'Not found', 'NOT_FOUND');
+        return ok(ctx, { data: doc });
+      }),
     });
   }
   return routes;
