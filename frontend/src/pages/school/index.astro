@@ -1,6 +1,511 @@
 ---
-const values = [
-  { title: 'Excellence', description: 'Striving.' },
+/**
+ * BismiLLAH — /school platform landing page (Sharafatadeen Group of School).
+ * Restored from the clobbered stub. CF Pages ZERO-WORKER contract: the shell
+ * below is pure static markup; every dynamic section is fetched LIVE at
+ * runtime from the BirrStack Server pair backend (API_BASE via /app-config.js)
+ * using the shared client in src/lib/api.ts. No build-time data baking.
+ *
+ * Realtime sections : stats strip (programs/classes/staff counts), programs,
+ *                     classes, notices (announcements), news (blog), events.
+ * Static marketing  : hero, highlights, values, CTA, contact — same pattern
+ *                     used by about.astro / programs pages in this repo.
+ */
+import PlatformLayout from '../../layouts/PlatformLayout.astro';
+import { BRAND } from '../../lib/constants';
+
+// Static marketing content (same pattern as about.astro values / CTA copy)
+const highlights = [
+  {
+    title: 'Qur\u2019an & Academics',
+    desc: 'Hifz, Tajweed and Arabic woven into a full Nigerian curriculum.',
+    icon: 'book',
+  },
+  {
+    title: 'Exam Excellence',
+    desc: 'Preparation for WAEC, NECO and JAMB with proven results.',
+    icon: 'award',
+  },
+  {
+    title: 'Faith & Character',
+    desc: 'Islamic adab and tarbiyah at the heart of every school day.',
+    icon: 'heart',
+  },
+  {
+    title: 'Modern Facilities',
+    desc: 'Science laboratories, library, ICT centre and sports grounds.',
+    icon: 'building',
+  },
 ];
+
+const values = [
+  { title: 'Excellence', desc: 'Striving for the highest standards in academics and character.' },
+  { title: 'Faith', desc: 'Rooting every action in Islamic values and the love of Allah.' },
+  { title: 'Compassion', desc: 'Nurturing empathy and care for all of Allah\u2019s creation.' },
+  { title: 'Innovation', desc: 'Embracing modern learning while honoring tradition.' },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'EducationalOrganization',
+  name: BRAND.fullName,
+  alternateName: BRAND.name,
+  slogan: BRAND.tagline,
+  description: 'Nurturing minds with knowledge and faith — academic excellence with authentic Islamic values.',
+  url: BRAND.colors ? 'https://sharafatadeen.pages.dev/school' : '/school',
+  telephone: BRAND.contact.phone,
+  email: BRAND.contact.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: BRAND.contact.address,
+    addressCountry: 'NG',
+  },
+};
 ---
-<div>t</div>
+
+<PlatformLayout
+  title="Sharafatadeen Group of School — Excellence in Education"
+  description="Sharafatadeen Group of School - nurturing minds with knowledge and faith. Academic excellence with authentic Islamic values: Qur'an, Arabic, WAEC/NECO preparation and character building."
+  platform="school"
+  canonical="/school"
+  jsonLd={jsonLd}
+>
+  <!-- ================= HERO ================= -->
+  <section class="relative overflow-hidden" style="background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-background) 100%);">
+    <!-- Decorative Islamic geometric pattern -->
+    <div class="absolute inset-0 opacity-[0.05] pointer-events-none" aria-hidden="true">
+      <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="hero-pattern" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
+            <g fill="none" stroke="currentColor" stroke-width="1" style="color: var(--color-primary);">
+              <path d="M40 0 L80 40 L40 80 L0 40 Z" />
+              <path d="M40 20 L60 40 L40 60 L20 40 Z" />
+              <circle cx="40" cy="40" r="6" />
+              <path d="M0 0 L20 20 M80 0 L60 20 M0 80 L20 60 M80 80 L60 60" />
+            </g>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#hero-pattern)" />
+      </svg>
+    </div>
+    <!-- Ambient gradient orbs -->
+    <div class="absolute top-[-12%] left-[-8%] w-[36rem] h-[36rem] rounded-full opacity-20 pointer-events-none" style="background: radial-gradient(circle, var(--color-primary) 0%, transparent 70%); filter: blur(60px);" aria-hidden="true"></div>
+    <div class="absolute bottom-[-14%] right-[-8%] w-[32rem] h-[32rem] rounded-full opacity-15 pointer-events-none" style="background: radial-gradient(circle, var(--color-accent) 0%, transparent 70%); filter: blur(60px);" aria-hidden="true"></div>
+
+    <div class="container-app relative z-10 pt-14 pb-16 md:pt-24 md:pb-24">
+      <div class="max-w-3xl">
+        <span class="badge badge-accent mb-5">
+          <span class="w-2 h-2 rounded-full mr-1.5 inline-block" style="background: var(--color-accent);"></span>
+          Admissions Open &mdash; Session 2026/2027 &middot; 1448 AH
+        </span>
+        <p class="arabic text-xl mb-3" dir="rtl" style="color: var(--color-muted);">بسم الله الرحمن الرحيم</p>
+        <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mb-5" style="font-family: var(--font-heading);">
+          Sharafatadeen <span class="text-gradient-green">Group of School</span>
+        </h1>
+        <p class="text-lg md:text-xl mb-8 max-w-2xl" style="color: var(--color-muted);">
+          {BRAND.tagline} &mdash; nurturing minds with knowledge and faith. A full Nigerian
+          curriculum united with Qur&rsquo;an, Arabic and authentic Islamic character.
+        </p>
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="/school/admission" class="btn btn-primary text-base">
+            Apply for Admission
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <a href="/school/about" class="btn btn-secondary text-base">Learn More About Us</a>
+          <a href="/school/programs" class="btn btn-ghost text-base">Explore Programs &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HIGHLIGHTS STRIP (static marketing) ================= -->
+  <section class="container-app pb-4 pt-2">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {highlights.map((h) => (
+        <div class="card card-hover p-6">
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-4" style="background: rgb(21 128 61 / 0.10); color: var(--color-primary);">
+            {h.icon === 'book' && (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            )}
+            {h.icon === 'award' && (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+            )}
+            {h.icon === 'heart' && (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            )}
+            {h.icon === 'building' && (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M8 10h.01M16 10h.01M12 10h.01M8 14h.01M16 14h.01M12 14h.01"/></svg>
+            )}
+          </div>
+          <h2 class="font-bold text-base mb-1.5" style="font-family: var(--font-heading);">{h.title}</h2>
+          <p class="text-sm" style="color: var(--color-muted);">{h.desc}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- ================= STATS STRIP (REALTIME — fleet counts) ================= -->
+  <section class="container-app pt-10">
+    <div
+      id="home-stats"
+      class="grid grid-cols-2 md:grid-cols-4 gap-4 rounded-3xl border p-6 md:p-8"
+      style="background: linear-gradient(135deg, rgb(21 128 61 / 0.06) 0%, rgb(234 179 8 / 0.06) 100%); border-color: rgb(21 128 61 / 0.15);"
+      aria-live="polite"
+    >
+      <!-- hydrated live from /api/school/programs, /classes, /staff -->
+      <div class="stat-cell text-center p-2" data-stat="programs">
+        <div class="text-3xl md:text-4xl font-extrabold skeleton h-10 w-16 mx-auto" aria-hidden="true"></div>
+        <div class="text-xs font-semibold uppercase tracking-wider mt-2" style="color: var(--color-muted);">Programs Open</div>
+      </div>
+      <div class="stat-cell text-center p-2" data-stat="classes">
+        <div class="text-3xl md:text-4xl font-extrabold skeleton h-10 w-16 mx-auto" aria-hidden="true"></div>
+        <div class="text-xs font-semibold uppercase tracking-wider mt-2" style="color: var(--color-muted);">Active Classes</div>
+      </div>
+      <div class="stat-cell text-center p-2" data-stat="seats">
+        <div class="text-3xl md:text-4xl font-extrabold skeleton h-10 w-16 mx-auto" aria-hidden="true"></div>
+        <div class="text-xs font-semibold uppercase tracking-wider mt-2" style="color: var(--color-muted);">Student Seats</div>
+      </div>
+      <div class="stat-cell text-center p-2" data-stat="staff">
+        <div class="text-3xl md:text-4xl font-extrabold skeleton h-10 w-16 mx-auto" aria-hidden="true"></div>
+        <div class="text-xs font-semibold uppercase tracking-wider mt-2" style="color: var(--color-muted);">Staff Members</div>
+      </div>
+    </div>
+    <div id="home-stats-feedback" class="mt-3"></div>
+  </section>
+
+  <!-- ================= PROGRAMS OVERVIEW (REALTIME — /api/school/programs) ================= -->
+  <section class="container-app section-pad">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
+      <div>
+        <span class="badge badge-primary mb-3">Programs</span>
+        <h2 class="text-2xl md:text-3xl font-bold">Our Programs &amp; Classes</h2>
+        <p class="mt-2 max-w-2xl" style="color: var(--color-muted);">
+          From foundational Arabic to senior secondary science — every program pairs academic
+          rigor with Qur&rsquo;an and character.
+        </p>
+      </div>
+      <a href="/school/programs" class="btn btn-outline shrink-0">View All Programs</a>
+    </div>
+    <div id="home-programs" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" aria-live="polite"></div>
+    <div id="home-programs-feedback" class="mt-4"></div>
+
+    <!-- Classes strip (REALTIME — /api/school/classes) -->
+    <div class="mt-10">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-lg" style="font-family: var(--font-heading);">Class Levels</h3>
+        <a href="/school/classes" class="btn btn-ghost text-sm">All Classes &rarr;</a>
+      </div>
+      <div id="home-classes" class="flex flex-wrap gap-2" aria-live="polite"></div>
+      <div id="home-classes-feedback" class="mt-3"></div>
+    </div>
+  </section>
+
+  <!-- ================= NEWS & NOTICES (REALTIME — /api/school/blog + /api/school/announcements) ================= -->
+  <section class="container-app section-pad" style="background: var(--color-surface);">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- News (blog) -->
+      <div class="lg:col-span-2">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-bold">Latest News</h2>
+          <a href="/school/news" class="btn btn-ghost text-sm">All News &rarr;</a>
+        </div>
+        <div id="home-news" class="grid grid-cols-1 sm:grid-cols-2 gap-5" aria-live="polite"></div>
+        <div id="home-news-feedback" class="mt-4"></div>
+      </div>
+
+      <!-- Notices (announcements) -->
+      <div>
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-bold">Notice Board</h2>
+        </div>
+        <div id="home-notices" class="space-y-4" aria-live="polite"></div>
+        <div id="home-notices-feedback" class="mt-4"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= UPCOMING EVENTS (REALTIME — /api/school/events) ================= -->
+  <section class="container-app section-pad">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
+      <div>
+        <span class="badge badge-accent mb-3">Calendar</span>
+        <h2 class="text-2xl md:text-3xl font-bold">Upcoming Events</h2>
+      </div>
+      <a href="/school/calendar" class="btn btn-outline shrink-0">Full Calendar</a>
+    </div>
+    <div id="home-events" class="space-y-3" aria-live="polite"></div>
+    <div id="home-events-feedback" class="mt-4"></div>
+  </section>
+
+  <!-- ================= VALUES (static marketing — same copy as about.astro) ================= -->
+  <section class="container-app section-pad" style="background: var(--color-surface);">
+    <h2 class="text-2xl md:text-3xl font-bold text-center mb-3">Our Core Values</h2>
+    <p class="text-center max-w-2xl mx-auto mb-10" style="color: var(--color-muted);">
+      The principles that shape every lesson, every salaah and every relationship on campus.
+    </p>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {values.map((value) => (
+        <div class="card p-6 text-center">
+          <div class="w-9 h-9 rounded-full mx-auto mb-3 flex items-center justify-center" style="background: rgb(234 179 8 / 0.15); color: #854D0E;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </div>
+          <h3 class="font-bold mb-2" style="color: var(--color-primary);">{value.title}</h3>
+          <p class="text-sm" style="color: var(--color-muted);">{value.desc}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- ================= CTA BANNER (static marketing — parity with about.astro) ================= -->
+  <section class="container-app py-16">
+    <div class="card p-8 md:p-12 text-center" style="background: linear-gradient(135deg, rgb(21 128 61 / 0.10), rgb(234 179 8 / 0.10)); border-color: rgb(21 128 61 / 0.2);">
+      <h2 class="text-2xl md:text-3xl font-bold mb-4">Join the Sharafatadeen Family</h2>
+      <p class="mb-8 max-w-xl mx-auto" style="color: var(--color-muted);">
+        Admissions for 2026/2027 are now open. Give your child knowledge, faith and character
+        &mdash; in that order, and all together.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="/school/admission" class="btn btn-primary">Start an Application</a>
+        <a href="/school/contact" class="btn btn-secondary">Contact the School</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT (static defaults — same pattern as Footer.astro) ================= -->
+  <section class="container-app pb-16">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="card p-6">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background: rgb(21 128 61 / 0.10); color: var(--color-primary);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </span>
+          <h3 class="font-bold">Call Us</h3>
+        </div>
+        <p class="text-sm" style="color: var(--color-muted);">{BRAND.contact.phoneDisplay}</p>
+        <p class="text-xs mt-1" style="color: var(--color-muted);">Mon &ndash; Fri: 8:00 AM &ndash; 4:00 PM</p>
+      </div>
+      <div class="card p-6">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background: rgb(21 128 61 / 0.10); color: var(--color-primary);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </span>
+          <h3 class="font-bold">Email</h3>
+        </div>
+        <a href={`mailto:${BRAND.contact.email}`} class="text-sm hover:underline" style="color: var(--color-muted);">{BRAND.contact.email}</a>
+        <p class="text-xs mt-1" style="color: var(--color-muted);">We reply within one working day.</p>
+      </div>
+      <div class="card p-6">
+        <div class="flex items-center gap-3 mb-3">
+          <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background: rgb(21 128 61 / 0.10); color: var(--color-primary);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </span>
+          <h3 class="font-bold">Visit</h3>
+        </div>
+        <p class="text-sm" style="color: var(--color-muted);">{BRAND.contact.address}</p>
+        <p class="text-xs mt-1" style="color: var(--color-muted);">Campus tours by appointment.</p>
+      </div>
+    </div>
+  </section>
+</PlatformLayout>
+
+<script>
+  // ── Realtime hydration — client-side fetch against the BirrStack fleet mount.
+  //    NO build-time data: everything below runs in the visitor's browser.
+  import { apiGet, esc, skeletonCards, emptyState, errorState } from '../../lib/api';
+
+  // ── Stats strip: live counts from programs / classes / staff ──
+  (async function loadStats() {
+    const statsEl = document.getElementById('home-stats') as HTMLDivElement;
+    const fbEl = document.getElementById('home-stats-feedback') as HTMLDivElement;
+    const setStat = (name: string, value: string) => {
+      const cell = statsEl.querySelector(`[data-stat="${name}"]`);
+      if (cell) cell.innerHTML = `<div class="text-3xl md:text-4xl font-extrabold" style="color: var(--color-primary);">${esc(value)}</div><div class="text-xs font-semibold uppercase tracking-wider mt-2" style="color: var(--color-muted);">${cell.querySelector('div:last-child')?.textContent ?? ''}</div>`;
+    };
+    const tasks: Array<[string, Promise<any>]> = [
+      ['programs', apiGet<{ data?: any[] }>('/api/school/programs')],
+      ['classes', apiGet<{ data?: any[] }>('/api/school/classes')],
+      ['staff', apiGet<{ data?: any[] }>('/api/school/staff')],
+    ];
+    const results = await Promise.allSettled(tasks.map(([, p]) => p));
+    results.forEach((r, i) => {
+      const [name] = tasks[i];
+      if (r.status === 'fulfilled') {
+        const rows: any[] = r.value?.data ?? [];
+        if (name === 'programs') setStat('programs', String(rows.length));
+        else if (name === 'classes') {
+          const active = rows.filter((c: any) => c && c.active !== false);
+          setStat('classes', String(active.length));
+          const seats = active.reduce((sum: number, c: any) => sum + (Number(c.capacity) || 0), 0);
+          setStat('seats', seats > 0 ? String(seats) : '—');
+        } else if (name === 'staff') {
+          const activeStaff = rows.filter((m: any) => m && m.status !== 'inactive');
+          setStat('staff', String(activeStaff.length));
+        }
+      } else {
+        setStat(name, '—');
+      }
+    });
+    const allFailed = results.every((r) => r.status === 'rejected');
+    if (allFailed) fbEl.innerHTML = errorState(results[0].status === 'rejected' ? results[0].reason : new Error('stats unavailable'));
+  })();
+
+  // ── Programs overview: up to 6 open programs ──
+  (async function loadPrograms() {
+    const gridEl = document.getElementById('home-programs') as HTMLDivElement;
+    const fbEl = document.getElementById('home-programs-feedback') as HTMLDivElement;
+    gridEl.innerHTML = skeletonCards(3);
+    try {
+      const res = await apiGet<{ success: boolean; data: any[] }>('/api/school/programs');
+      const programs = (res.data ?? []).slice(0, 6);
+      if (!programs.length) {
+        gridEl.innerHTML = '';
+        fbEl.innerHTML = emptyState('No programs published yet — please check back soon.');
+        return;
+      }
+      gridEl.innerHTML = programs.map((p) => `
+        <article class="card card-hover overflow-hidden">
+          <div class="aspect-[16/9] bg-[rgb(21,128,61,0.06)] flex items-center justify-center">
+            ${p.imageUrl
+              ? `<img src="${esc(p.imageUrl)}" alt="${esc(p.title)}" class="w-full h-full object-cover" loading="lazy" />`
+              : `<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--color-primary);"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`}
+          </div>
+          <div class="p-6">
+            <span class="badge badge-primary mb-3">${p.category ? esc(String(p.category).replace(/-/g, ' ')) : 'General'}</span>
+            <h3 class="font-bold text-lg mb-2">${esc(p.title)}</h3>
+            <p class="text-sm mb-4 line-clamp-3" style="color: var(--color-muted);">${esc(p.shortDescription || (p.description ? String(p.description).substring(0, 140) : ''))}</p>
+            <div class="flex items-center justify-between text-xs" style="color: var(--color-muted);">
+              <span>${esc(p.duration || 'Flexible')}</span>
+              ${p.status ? `<span class="badge ${p.status === 'open' ? 'badge-primary' : ''}">${esc(p.status)}</span>` : ''}
+            </div>
+            ${p.slug ? `<a href="/school/programs/${esc(p.slug)}" class="btn btn-outline w-full mt-4">View Details</a>` : ''}
+          </div>
+        </article>`).join('');
+    } catch (err) {
+      gridEl.innerHTML = '';
+      fbEl.innerHTML = errorState(err);
+    }
+  })();
+
+  // ── Classes strip: active classes as chips ──
+  (async function loadClasses() {
+    const stripEl = document.getElementById('home-classes') as HTMLDivElement;
+    const fbEl = document.getElementById('home-classes-feedback') as HTMLDivElement;
+    stripEl.innerHTML = `<span class="skeleton h-9 w-28 inline-block"></span><span class="skeleton h-9 w-24 inline-block"></span><span class="skeleton h-9 w-32 inline-block"></span><span class="skeleton h-9 w-24 inline-block"></span>`;
+    try {
+      const res = await apiGet<{ success: boolean; data: any[] }>('/api/school/classes');
+      const classes = (res.data ?? []).filter((c: any) => c && c.active !== false).slice(0, 10);
+      if (!classes.length) {
+        stripEl.innerHTML = '';
+        fbEl.innerHTML = emptyState('Class list will appear here as soon as classes are published.');
+        return;
+      }
+      stripEl.innerHTML = classes.map((c) => `
+        <a href="/school/classes" class="card card-hover inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold" style="border-color: rgb(21 128 61 / 0.18);">
+          <span class="w-2 h-2 rounded-full" style="background: var(--color-accent);"></span>
+          ${esc(c.name || c.grade || 'Class')}
+          ${c.level ? `<span class="badge badge-accent" style="padding: 0.15rem 0.55rem; font-size: 0.65rem;">${esc(String(c.level).replace(/-/g, ' '))}</span>` : ''}
+        </a>`).join('');
+    } catch (err) {
+      stripEl.innerHTML = '';
+      fbEl.innerHTML = errorState(err);
+    }
+  })();
+
+  // ── News: latest published blog posts ──
+  (async function loadNews() {
+    const listEl = document.getElementById('home-news') as HTMLDivElement;
+    const fbEl = document.getElementById('home-news-feedback') as HTMLDivElement;
+    listEl.innerHTML = skeletonCards(2);
+    try {
+      const res = await apiGet<{ success: boolean; data: any[] }>('/api/school/blog');
+      const posts = (res.data ?? []).slice(0, 4);
+      if (!posts.length) {
+        listEl.innerHTML = '';
+        fbEl.innerHTML = emptyState('No articles published yet.');
+        return;
+      }
+      listEl.innerHTML = posts.map((post) => `
+        <article class="card card-hover overflow-hidden flex flex-col">
+          <div class="aspect-[16/9] bg-[rgb(21,128,61,0.06)]">
+            ${post.featuredImageUrl ? `<img src="${esc(post.featuredImageUrl)}" alt="${esc(post.title)}" class="w-full h-full object-cover" loading="lazy" />` : ''}
+          </div>
+          <div class="p-5 flex-1 flex flex-col">
+            <span class="badge badge-accent mb-3 self-start">${esc(post.category || 'News')}</span>
+            <h3 class="font-bold mb-2 line-clamp-2">${esc(post.title)}</h3>
+            <p class="text-sm mb-4 line-clamp-2 flex-1" style="color: var(--color-muted);">${esc(post.excerpt || '')}</p>
+            ${post.slug ? `<a href="/school/news/${esc(post.slug)}" class="btn btn-ghost text-sm self-start">Read More &rarr;</a>` : ''}
+          </div>
+        </article>`).join('');
+    } catch (err) {
+      listEl.innerHTML = '';
+      fbEl.innerHTML = errorState(err);
+    }
+  })();
+
+  // ── Notice board: active announcements ──
+  (async function loadNotices() {
+    const listEl = document.getElementById('home-notices') as HTMLDivElement;
+    const fbEl = document.getElementById('home-notices-feedback') as HTMLDivElement;
+    listEl.innerHTML = skeletonCards(2);
+    try {
+      const res = await apiGet<{ success: boolean; data: any[] }>('/api/school/announcements');
+      const notices = (res.data ?? []).slice(0, 4);
+      if (!notices.length) {
+        listEl.innerHTML = '';
+        fbEl.innerHTML = emptyState('No active notices right now — check back soon.');
+        return;
+      }
+      listEl.innerHTML = notices.map((n) => `
+        <div class="card p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--color-accent);"></span>
+            <h3 class="font-bold text-sm">${esc(n.title || 'Notice')}</h3>
+            ${n.type ? `<span class="badge badge-primary ml-auto" style="padding: 0.15rem 0.55rem; font-size: 0.65rem;">${esc(String(n.type))}</span>` : ''}
+          </div>
+          ${n.message ? `<p class="text-sm" style="color: var(--color-muted);">${esc(String(n.message).substring(0, 220))}</p>` : ''}
+        </div>`).join('');
+    } catch (err) {
+      listEl.innerHTML = '';
+      fbEl.innerHTML = errorState(err);
+    }
+  })();
+
+  // ── Upcoming events: next 3 with a date in the future ──
+  (async function loadEvents() {
+    const listEl = document.getElementById('home-events') as HTMLDivElement;
+    const fbEl = document.getElementById('home-events-feedback') as HTMLDivElement;
+    listEl.innerHTML = skeletonCards(2);
+    const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    try {
+      const res = await apiGet<{ success: boolean; data: any[] }>('/api/school/events');
+      const now = Date.now();
+      const upcoming = (res.data ?? [])
+        .filter((ev) => ev && ev.startDate && !isNaN(new Date(ev.startDate).getTime()) && new Date(ev.startDate).getTime() >= now - 24 * 60 * 60 * 1000)
+        .sort((a: any, b: any) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime())
+        .slice(0, 3);
+      if (!upcoming.length) {
+        listEl.innerHTML = '';
+        fbEl.innerHTML = emptyState('No upcoming events at this time — see the full calendar for the term schedule.');
+        return;
+      }
+      listEl.innerHTML = upcoming.map((ev) => {
+        const d = new Date(ev.startDate);
+        return `
+        <div class="card p-4 md:p-5 flex flex-col md:flex-row md:items-center gap-4">
+          <div class="flex-shrink-0 w-14 h-14 rounded-xl flex flex-col items-center justify-center" style="background: rgb(21 128 61 / 0.10);">
+            <span class="text-xs font-medium" style="color: var(--color-primary);">${esc(monthNames[d.getMonth()].substring(0, 3))}</span>
+            <span class="text-xl font-extrabold" style="color: var(--color-primary);">${d.getDate()}</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h3 class="font-bold mb-1">${esc(ev.title)}</h3>
+            <p class="text-sm" style="color: var(--color-muted);">${ev.description ? esc(String(ev.description).substring(0, 120)) : ''}</p>
+          </div>
+          ${ev.category ? `<span class="badge badge-accent hidden sm:inline-flex">${esc(String(ev.category).replace(/-/g, ' '))}</span>` : ''}
+        </div>`;
+      }).join('');
+    } catch (err) {
+      listEl.innerHTML = '';
+      fbEl.innerHTML = errorState(err);
+    }
+  })();
+</script>
