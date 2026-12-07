@@ -14,7 +14,7 @@ import PlatformLayout from '../../../layouts/PlatformLayout.astro';
 </PlatformLayout>
 
 <script>
-  import { apiGet, esc, skeletonCards, emptyState, errorState } from '../../../lib/api';
+  import { apiGet, esc, skeletonCards, emptyState, errorState, unwrapList, asText } from '../../../lib/api';
 
   const listEl = document.getElementById('news-list') as HTMLDivElement;
   const catEl = document.getElementById('news-categories') as HTMLDivElement;
@@ -33,15 +33,31 @@ import PlatformLayout from '../../../layouts/PlatformLayout.astro';
           <span>${esc(post.authorName)}</span>
           <span>${esc(post.readingTimeMinutes)} min read</span>
         </div>
-        <a href="/school/news/${esc(post.slug)}" class="btn btn-outline w-full mt-4">Read More</a>
+        ${post.slug ? `<a href="/school/news/${esc(post.slug)}" class="btn btn-outline w-full mt-4">Read More</a>` : ''}
       </div>
     </article>`;
 
   async function load() {
     listEl.innerHTML = skeletonCards(6);
     try {
-      const res = await apiGet<{ success: boolean; data: any[] }>('/api/school/blog');
-      const posts = res.data ?? [];
+      // unwrapList handles every fleet list shape ({data:[...], total, hasMore},
+      // a bare array, a single {document:...} row) and every card field is then
+      // coerced to a PRIMITIVE string with asText — a raw envelope/fields object
+      // can never reach a render slot (no "[object Object]", no TypeError from
+      // .map on a non-array payload, which used to dead-end in a generic error).
+      const res = await apiGet<any>('/api/school/blog');
+      const posts = unwrapList(res)
+        .filter((p: any) => p && typeof p === 'object' && !Array.isArray(p))
+        .map((p: any) => ({
+          ...p,
+          title: asText(p.title, 'Untitled article'),
+          excerpt: asText(p.excerpt),
+          category: asText(p.category, 'News'),
+          authorName: asText(p.authorName),
+          readingTimeMinutes: asText(p.readingTimeMinutes),
+          slug: asText(p.slug),
+          featuredImageUrl: asText(p.featuredImageUrl),
+        }));
       const categories = [...new Set(posts.map((p) => p.category).filter(Boolean))];
       if (categories.length) {
         catEl.classList.remove('hidden');

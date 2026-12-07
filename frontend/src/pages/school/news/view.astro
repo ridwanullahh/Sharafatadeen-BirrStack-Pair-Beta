@@ -52,7 +52,7 @@ import PlatformLayout from '../../../layouts/PlatformLayout.astro';
   </style>
 
   <script>
-    import { apiGet, esc, renderMd, errorState, slugFromPath } from '../../../lib/api';
+    import { apiGet, esc, renderMd, errorState, slugFromPath, unwrapItem, unwrapList, asText } from '../../../lib/api';
 
     const detailEl = document.getElementById('post-detail') as HTMLDivElement;
 
@@ -69,27 +69,37 @@ import PlatformLayout from '../../../layouts/PlatformLayout.astro';
 
     function metaHtml(post: any): string {
       const url = window.location.href;
-      const rt = readingTime(post.content);
+      // Every slot renders a PRIMITIVE string via asText — an envelope/fields
+      // object from the fleet must never be stringified into the page
+      // (the old "[object Object]" bug).
+      const title = asText(post.title, 'Untitled article');
+      const category = asText(post.category);
+      const authorName = asText(post.authorName);
+      const authorEmail = asText(post.authorEmail);
+      const tags = (Array.isArray(post.tags) ? post.tags : []).map((tag: unknown) => asText(tag)).filter(Boolean);
+      const publishedAt = asText(post.publishedAt);
+      const updatedAt = asText(post.updatedAt);
+      const rt = readingTime(asText(post.content));
       const shareUrl = (net: string) => net === 'twitter'
-        ? 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(post.title) + '&url=' + encodeURIComponent(url)
+        ? 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(title) + '&url=' + encodeURIComponent(url)
         : net === 'facebook'
           ? 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url)
-          : 'https://wa.me/?text=' + encodeURIComponent(post.title + ' ' + url);
+          : 'https://wa.me/?text=' + encodeURIComponent(title + ' ' + url);
       return `
       <div class="article-meta">
         <div class="flex flex-wrap items-center gap-4 mb-6 pb-6" style="border-bottom: 1px solid var(--color-border);">
-          ${post.authorName ? `
+          ${authorName ? `
           <div class="flex items-center gap-2">
-            <div class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold" style="background: rgb(30,64,175,0.1); color: var(--color-primary);">${esc(String(post.authorName).charAt(0))}</div>
+            <div class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold" style="background: rgb(30,64,175,0.1); color: var(--color-primary);">${esc(String(authorName).charAt(0))}</div>
             <div>
-              <div class="text-sm font-semibold">${esc(post.authorName)}</div>
-              ${post.authorEmail ? `<div class="text-xs" style="color: var(--color-muted);">${esc(post.authorEmail)}</div>` : ''}
+              <div class="text-sm font-semibold">${esc(authorName)}</div>
+              ${authorEmail ? `<div class="text-xs" style="color: var(--color-muted);">${esc(authorEmail)}</div>` : ''}
             </div>
           </div>` : ''}
-          ${post.publishedAt ? `
+          ${publishedAt ? `
           <div class="flex items-center gap-1.5 text-sm" style="color: var(--color-muted);">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            <span>${fmtLong(post.publishedAt)}</span>
+            <span>${fmtLong(publishedAt)}</span>
           </div>` : ''}
           <div class="flex items-center gap-1.5 text-sm" style="color: var(--color-muted);">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -97,7 +107,7 @@ import PlatformLayout from '../../../layouts/PlatformLayout.astro';
           </div>
           <div class="flex items-center gap-1 ml-auto">
             <span class="text-xs mr-1" style="color: var(--color-muted);">Share:</span>
-            <button class="share-btn" data-share="web" data-title="${esc(post.title)}" aria-label="Share via Web Share API">
+            <button class="share-btn" data-share="web" data-title="${esc(title)}" aria-label="Share via Web Share API">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
             </button>
             <button class="share-btn" data-share="copy" aria-label="Copy link">
@@ -115,15 +125,15 @@ import PlatformLayout from '../../../layouts/PlatformLayout.astro';
           </div>
         </div>
 
-        ${(post.category || (Array.isArray(post.tags) && post.tags.length)) ? `
+        ${(category || tags.length) ? `
         <div class="flex flex-wrap items-center gap-2 mb-6">
-          ${post.category ? `<span class="badge badge-primary">${esc(post.category)}</span>` : ''}
-          ${(Array.isArray(post.tags) ? post.tags : []).map((tag: string) => `<span class="badge">#${esc(tag)}</span>`).join('')}
+          ${category ? `<span class="badge badge-primary">${esc(category)}</span>` : ''}
+          ${tags.map((tag: string) => `<span class="badge">#${esc(tag)}</span>`).join('')}
         </div>` : ''}
 
-        ${post.updatedAt && post.updatedAt !== post.publishedAt ? `
+        ${updatedAt && updatedAt !== publishedAt ? `
         <div class="text-xs mb-4" style="color: var(--color-muted);">
-          <em>Last updated: ${fmtLong(post.updatedAt)}</em>
+          <em>Last updated: ${fmtLong(updatedAt)}</em>
         </div>` : ''}
       </div>`;
     }
@@ -136,18 +146,23 @@ import PlatformLayout from '../../../layouts/PlatformLayout.astro';
         return;
       }
       try {
-        const res = await apiGet<{ success: boolean; data: any }>('/api/school/blog/' + encodeURIComponent(slug));
-        const post = res.data;
+        // unwrapItem handles every fleet single-doc shape ({data:doc}, {document:doc},
+        // array-wrapped, or the raw row with fields at top level) — a raw envelope
+        // object is never rendered (the old "[object Object]" bug).
+        const res = await apiGet<any>('/api/school/blog/' + encodeURIComponent(slug));
+        const post = unwrapItem(res);
         if (!post) {
           detailEl.innerHTML = errorState(new Error('Article not found.'));
           return;
         }
-        document.title = post.title + ' - Sharafatadeen School';
-        const contentHtml = await renderMd(post.content || '');
+        const title = asText(post.title, 'Untitled article');
+        const featuredImageUrl = asText(post.featuredImageUrl);
+        document.title = title + ' - Sharafatadeen School';
+        const contentHtml = await renderMd(asText(post.content));
         detailEl.innerHTML = `
-          <h1 class="text-3xl md:text-4xl font-extrabold mb-4 leading-tight">${esc(post.title)}</h1>
+          <h1 class="text-3xl md:text-4xl font-extrabold mb-4 leading-tight">${esc(title)}</h1>
           ${metaHtml(post)}
-          ${post.featuredImageUrl ? `<img src="${esc(post.featuredImageUrl)}" alt="${esc(post.title)}" class="w-full aspect-[16/9] object-cover rounded-2xl mb-8" />` : ''}
+          ${featuredImageUrl ? `<img src="${esc(featuredImageUrl)}" alt="${esc(title)}" class="w-full aspect-[16/9] object-cover rounded-2xl mb-8" />` : ''}
           <div class="prose prose-lg max-w-none article-content">${contentHtml}</div>
 
           <!-- Engagement Footer -->
@@ -193,24 +208,32 @@ import PlatformLayout from '../../../layouts/PlatformLayout.astro';
         });
 
         // Related posts (same category, different slug) — from the live list
-        if (post.category) {
+        const category = asText(post.category);
+        const postSlug = asText(post.slug);
+        if (category) {
           try {
-            const listRes = await apiGet<{ success: boolean; data: any[] }>('/api/school/blog');
-            const related = (listRes.data ?? [])
-              .filter((r: any) => r.category === post.category && r.slug !== post.slug)
+            const listRes = await apiGet<any>('/api/school/blog');
+            const related = unwrapList(listRes)
+              .filter((r: any) => r && typeof r === 'object' && asText(r.category) === category && asText(r.slug) !== postSlug)
               .slice(0, 3);
             if (related.length) {
-              (document.getElementById('related-posts') as HTMLDivElement).innerHTML = related.map((r) => `
-                <a href="/school/news/${esc(r.slug)}" class="card card-hover overflow-hidden">
+              (document.getElementById('related-posts') as HTMLDivElement).innerHTML = related.map((r: any) => {
+                const rTitle = asText(r.title, 'Untitled article');
+                const rSlug = asText(r.slug);
+                const rCategory = asText(r.category);
+                const rImage = asText(r.featuredImageUrl);
+                return `
+                <a href="/school/news/${esc(rSlug)}" class="card card-hover overflow-hidden">
                   <div class="aspect-[16/9] bg-[rgb(30,64,175,0.1)]">
-                    ${r.featuredImageUrl ? `<img src="${esc(r.featuredImageUrl)}" alt="${esc(r.title)}" class="w-full h-full object-cover" loading="lazy" />` : ''}
+                    ${rImage ? `<img src="${esc(rImage)}" alt="${esc(rTitle)}" class="w-full h-full object-cover" loading="lazy" />` : ''}
                   </div>
                   <div class="p-4">
-                    <span class="text-xs" style="color: var(--color-muted);">${esc(r.category)}</span>
-                    <h3 class="font-semibold text-sm line-clamp-2 mt-1">${esc(r.title)}</h3>
-                    <span class="text-xs mt-2 block" style="color: var(--color-muted);">${fmtLong(r.publishedAt)}</span>
+                    <span class="text-xs" style="color: var(--color-muted);">${esc(rCategory)}</span>
+                    <h3 class="font-semibold text-sm line-clamp-2 mt-1">${esc(rTitle)}</h3>
+                    <span class="text-xs mt-2 block" style="color: var(--color-muted);">${fmtLong(asText(r.publishedAt))}</span>
                   </div>
-                </a>`).join('');
+                </a>`;
+              }).join('');
               document.getElementById('related-section')!.classList.remove('hidden');
             }
           } catch { /* related list is optional */ }
